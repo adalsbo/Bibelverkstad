@@ -161,7 +161,8 @@
     ["anna", "Anna"],
   ];
   const LIBRARY = window.BIBELVERKSTAD_LIBRARY || [];
-  const LIBRARY_GROUPS = ["Bibeltekst", "Grunnspråk og handskrift", "Jødisk bakgrunn", "Samtidshistorie", "Tidleg kyrkje", "Oppslagsverk"];
+  const LIBRARY_GROUPS = ["Bibeltekst", "Kommentarar", "Grunnspråk og handskrift", "Jødisk bakgrunn", "Samtidshistorie", "Tidleg kyrkje", "Oppslagsverk"];
+  const READINGS = window.BibelverkstadReadings;
 
   const uid = () => crypto.randomUUID();
   const now = () => new Date().toISOString();
@@ -275,6 +276,11 @@
   let sourcePane = "bibliotek";
   let libraryFilter = "alle";
   let selectedLibrary = LIBRARY[0]?.id || null;
+  let readingsToken = 0;
+  let readingsRemote = { key: "", cards: [], links: [], loading: false, error: "" };
+  const expandedReadings = new Set();
+  const readingCardsById = new Map();
+  let readingsTimer = 0;
 
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -322,19 +328,24 @@
     }
     window.open(href, "_blank", "noopener");
   };
-  const addLibrarySource = (id) => {
+  const addLibrarySource = (id, stay = false) => {
     const item = LIBRARY.find((entry) => entry.id === id);
     if (!item) return;
     const existing = state.sources.find((source) => source.catalogId === item.id);
     if (existing) {
       selected.sources = existing.id;
       sourcePane = "mine";
+      if (stay) {
+        render();
+        return;
+      }
       setView("kjelder");
       return;
     }
     state.sources.unshift({
       id: uid(),
       catalogId: item.id,
+      commentaryId: item.commentaryId || "",
       title: item.title,
       author: item.author,
       kind: item.kind,
@@ -342,11 +353,17 @@
       citation: item.citation,
       url: item.url,
       notes: item.notes,
+      use: item.use || "",
       reliability: item.reliability,
+      excerpts: [],
     });
     selected.sources = state.sources[0].id;
     sourcePane = "mine";
     save();
+    if (stay) {
+      render();
+      return;
+    }
     setView("kjelder");
   };
   const byId = (list, id) => list.find((item) => item.id === id);
@@ -414,6 +431,7 @@
           <p class="muted">Gå frå tekstobservasjon til historisk prøving, og deretter til ei økt som kan gjennomførast.</p>
           <ol>
             <li>Vel bibel, opne teksten, lim inn sitatet og skriv kva du faktisk ser.</li>
+            <li>Når teksten er vald, hentar appen avsnitt frå Mine kjelder som gjeld staden.</li>
             <li>Knyt historiske og kulturelle notat til kjelder.</li>
             <li>Lag ei økt med mål, tidsbruk, spørsmål og leiarnotat.</li>
           </ol>
@@ -473,7 +491,7 @@
             </button>
           `).join("") || empty("Legg inn den første teksten.")}
         </div>
-        ${current ? textEditor(current) : empty("Vel eller opprett ein tekst.")}
+        ${current ? `<div class="stack text-column">${textEditor(current)}${readingsPanel(current)}</div>` : empty("Vel eller opprett ein tekst.")}
       </div>
     `;
   };
@@ -506,6 +524,177 @@
       </div>
     </article>
   `;
+
+  const readingsKey = (text) => [
+    text.id,
+    text.book,
+    text.chapter,
+    text.verses,
+    state.sources.map((source) => `${source.id}:${(source.excerpts || []).length}:${source.notes || ""}`).join("|"),
+    state.notes.map((note) => `${note.id}:${(note.textIds || []).join(",")}`).join("|"),
+  ].join("::");
+
+  const readingKindLabel = (kind) => (
+    kind === "note" ? "Notat" : kind === "excerpt" ? "Utdrag" : kind === "source-note" ? "Merknad" : "Frå kjelda"
+  );
+
+  const readingSectionHtml = (card) => {
+    readingCardsById.set(card.id, card);
+    const expanded = expandedReadings.has(card.id);
+    const body = expanded && card.full ? card.full : card.body;
+    return `
+      <section class="reading-section">
+        ${card.meta ? `<p class="muted">${escapeHtml(card.meta)}</p>` : ""}
+        <p class="reading-body">${escapeHtml(body || "").replaceAll("\n", "<br>")}</p>
+        ${card.credit ? `<p class="muted">${escapeHtml(card.credit)}</p>` : ""}
+        <div class="row">
+          ${card.clipped ? `<button type="button" class="btn-secondary" data-action="toggle-reading" data-id="${escapeAttr(card.id)}">${expanded ? "Vis kortare" : "Vis meir"}</button>` : ""}
+          ${card.saveBody && card.sourceId ? `<button type="button" class="btn-secondary" data-action="save-reading" data-id="${escapeAttr(card.id)}">Lagre kort utdrag</button>` : ""}
+        </div>
+      </section>
+    `;
+  };
+
+  const readingCardHtml = (card) => `
+    <article class="reading-card">
+      <div>
+        <p class="eyebrow">${escapeHtml(readingKindLabel(card.kind))}</p>
+        <h3>${escapeHtml(card.title || "Kjelde")}</h3>
+      </div>
+      ${readingSectionHtml(card)}
+      <div class="row">
+        ${card.url ? `<button type="button" class="btn-secondary" data-action="open-passage" data-url="${escapeAttr(card.url)}">Opne staden</button>` : ""}
+        ${card.noteId ? `<button type="button" class="btn-secondary" data-action="open-note" data-id="${escapeAttr(card.noteId)}">Opne notatet</button>` : ""}
+        ${card.sourceId && card.kind !== "note" ? `<button type="button" class="btn-secondary" data-action="open-source-card" data-id="${escapeAttr(card.sourceId)}">Vis kjelda</button>` : ""}
+      </div>
+    </article>
+  `;
+
+  const readingCardsHtml = (cards) => {
+    const groups = [];
+    cards.forEach((card) => {
+      const last = groups[groups.length - 1];
+      if (card.kind === "commentary" && last?.kind === "commentary" && last.sourceId === card.sourceId) last.cards.push(card);
+      else groups.push({ kind: card.kind, sourceId: card.sourceId, cards: [card] });
+    });
+    return groups.map((group) => {
+      if (group.cards.length === 1) return readingCardHtml(group.cards[0]);
+      const first = group.cards[0];
+      const source = byId(state.sources, first.sourceId);
+      return `
+        <article class="reading-card">
+          <div>
+            <p class="eyebrow">Frå kjelda</p>
+            <h3>${escapeHtml(source?.title || first.title || "Kjelde")}</h3>
+            <p class="muted">${escapeHtml(source?.author || "")}</p>
+          </div>
+          ${group.cards.map(readingSectionHtml).join("")}
+          <div class="row">
+            ${first.url ? `<button type="button" class="btn-secondary" data-action="open-passage" data-url="${escapeAttr(first.url)}">Opne staden</button>` : ""}
+            ${first.sourceId ? `<button type="button" class="btn-secondary" data-action="open-source-card" data-id="${escapeAttr(first.sourceId)}">Vis kjelda</button>` : ""}
+          </div>
+        </article>
+      `;
+    }).join("");
+  };
+
+  const readingsPanel = (text) => {
+    const passage = READINGS?.passageOf(text);
+    const local = READINGS ? READINGS.localCards(text, state.sources, state.notes) : [];
+    const key = readingsKey(text);
+    const remoteReady = readingsRemote.key === key && !readingsRemote.loading;
+    const cards = [...local, ...(remoteReady ? readingsRemote.cards : [])];
+    const offers = LIBRARY.filter((item) => (item.commentaryId || item.id === "lib-sefaria-tanakh") && !state.sources.some((source) => source.catalogId === item.id));
+    return `
+      <article class="panel stack readings" id="source-readings">
+        <div>
+          <p class="eyebrow">Mine kjelder</p>
+          <h2>Avsnitt til ${escapeHtml(passage?.label || refOf(text) || "den valde teksten")}</h2>
+          <p class="muted">Når du vel ein tekst, leitar appen i Mine kjelder etter notat, utdrag og kommentarar som gjeld akkurat denne staden.</p>
+        </div>
+        ${!passage ? `<p class="muted">Skriv bok og kapittel, så kan appen hente avsnitt som gjeld staden.</p>` : ""}
+        ${readingsRemote.key === key && readingsRemote.loading ? `<p class="muted">Hentar avsnitt frå kjeldene…</p>` : ""}
+        ${readingsRemote.key === key && readingsRemote.error ? `<p class="muted">${escapeHtml(readingsRemote.error)}</p>` : ""}
+        <div class="reading-list">
+          ${readingCardsHtml(cards) || (passage && remoteReady ? `<div class="empty">Ingen avsnitt i Mine kjelder gjeld ${escapeHtml(passage.label)} enno.</div>` : "")}
+        </div>
+        ${remoteReady && readingsRemote.links.length ? `
+          <div class="stack">
+            <h3>Andre kjelder du kan opne på staden</h3>
+            <p class="muted">Desse nettstadene let ikkje appen lese teksten automatisk. Opne staden, og lim inn eit kort utdrag på kjelda om du vil sjå det her neste gong.</p>
+            <div class="chips">
+              ${readingsRemote.links.map((link) => `
+                <button type="button" class="chip" data-action="open-passage" data-url="${escapeAttr(link.url)}" ${link.url ? "" : "disabled"}>${escapeHtml(link.title)}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+        ${offers.length ? `
+          <div class="stack">
+            <h3>Kommentarar appen kan lese</h3>
+            <p class="muted">Legg ein av desse i Mine kjelder. Då hentar appen avsnittet som gjeld den valde teksten. Kommentarane er på engelsk.</p>
+            <div class="row">
+              ${offers.map((item) => `
+                <button type="button" class="btn-secondary" data-action="add-library-stay" data-id="${escapeAttr(item.id)}">Legg til ${escapeHtml(item.author || item.title)}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </article>
+    `;
+  };
+
+  const paintReadings = () => {
+    const panel = $("#source-readings");
+    const text = byId(state.texts, selected.texts);
+    if (!panel || !text || view !== "tekstar") return;
+    const wrap = document.createElement("div");
+    wrap.innerHTML = readingsPanel(text);
+    panel.replaceWith(wrap.firstElementChild);
+  };
+
+  const refreshSourceReadings = async () => {
+    if (view !== "tekstar" || !READINGS) return;
+    const text = byId(state.texts, selected.texts);
+    if (!text) return;
+    const key = readingsKey(text);
+    const passage = READINGS.passageOf(text);
+    if (!passage) {
+      readingsRemote = { key, cards: [], links: [], loading: false, error: "" };
+      paintReadings();
+      return;
+    }
+    if (readingsRemote.key === key && !readingsRemote.loading && (readingsRemote.cards.length || readingsRemote.links.length || readingsRemote.error)) {
+      paintReadings();
+      return;
+    }
+    const token = ++readingsToken;
+    readingsRemote = { key, cards: [], links: [], loading: true, error: "" };
+    paintReadings();
+    try {
+      const result = await READINGS.fetchCards(text, state.sources);
+      if (token !== readingsToken) return;
+      readingsRemote = { key, cards: result.cards, links: result.links, loading: false, error: "" };
+    } catch {
+      if (token !== readingsToken) return;
+      readingsRemote = { key, cards: [], links: [], loading: false, error: "Avsnitta kunne ikkje hentast no." };
+    }
+    paintReadings();
+  };
+
+  const scheduleReadingsRefresh = () => {
+    window.clearTimeout(readingsTimer);
+    readingsTimer = window.setTimeout(() => {
+      readingsRemote = { key: "", cards: [], links: [], loading: false, error: "" };
+      refreshSourceReadings();
+    }, 350);
+  };
+
+  const syncSelectedTextCard = () => {
+    const text = byId(state.texts, selected.texts);
+    const card = document.querySelector(`.list-card[data-select="texts"][data-id="${selected.texts}"] h3`);
+    if (text && card) card.textContent = refOf(text) || "Utan referanse";
+  };
 
   const renderNotes = () => {
     const current = byId(state.notes, selected.notes) || state.notes[0];
@@ -644,6 +833,22 @@
       <div class="field"><label for="source-citation">Tilvising</label><input id="source-citation" data-bind="sources.${source.id}.citation" value="${escapeAttr(source.citation)}" /></div>
       <div class="field"><label for="source-url">Lenkje</label><input id="source-url" data-bind="sources.${source.id}.url" value="${escapeAttr(source.url)}" /></div>
       <div class="field"><label for="source-notes">Merknader</label><textarea id="source-notes" data-bind="sources.${source.id}.notes">${escapeHtml(source.notes)}</textarea></div>
+      <div class="stack excerpt-box">
+        <div>
+          <h3>Utdrag knytt til ein bibeltekst</h3>
+          <p class="muted">Lim inn eit kort avsnitt og skriv staden, til dømes Lukas 10,25-37. Då kjem utdraget fram når du vel den teksten.</p>
+        </div>
+        ${(source.excerpts || []).map((excerpt) => `
+          <article class="reading-card">
+            <p class="eyebrow">${escapeHtml(excerpt.ref || "Utan stad")}</p>
+            <p class="reading-body">${escapeHtml(excerpt.body || "")}</p>
+            <button type="button" class="btn-danger" data-action="delete-excerpt" data-id="${source.id}" data-excerpt="${excerpt.id}">Slett utdrag</button>
+          </article>
+        `).join("")}
+        <div class="field"><label for="excerpt-ref">Bibelstad</label><input id="excerpt-ref" placeholder="Lukas 10,25-37" /></div>
+        <div class="field"><label for="excerpt-body">Kort utdrag</label><textarea id="excerpt-body" placeholder="Lim inn eit kort avsnitt, ikkje heile kapittel"></textarea></div>
+        <button type="button" class="btn" data-action="save-excerpt" data-id="${source.id}">Lagre utdrag</button>
+      </div>
       <button class="btn-danger" data-action="delete-source" data-id="${source.id}">Slett kjelde</button>
     </article>
   `;
@@ -731,6 +936,7 @@
     if (view === "forsking") root.innerHTML = renderNotes();
     if (view === "kjelder") root.innerHTML = renderSources();
     if (view === "okter") root.innerHTML = renderSessions();
+    if (view === "tekstar") refreshSourceReadings();
   };
 
   const escapeHtml = (value) => String(value ?? "")
@@ -783,7 +989,7 @@
   const createSource = () => {
     const source = {
       id: uid(), title: "Ny kjelde", author: "", kind: "kommentar", year: "", citation: "",
-      url: "", notes: "", reliability: "maa-sjekkast",
+      url: "", notes: "", reliability: "maa-sjekkast", excerpts: [],
     };
     state.sources.unshift(source);
     selected.sources = source.id;
@@ -907,12 +1113,20 @@
   document.body.addEventListener("input", (event) => {
     const bind = event.target.dataset.bind;
     if (bind) setPath(bind, event.target.value);
+    if (bind && view === "tekstar" && /\.(chapter|verses)$/.test(bind)) {
+      syncSelectedTextCard();
+      scheduleReadingsRefresh();
+    }
   });
 
   document.body.addEventListener("change", (event) => {
     const bind = event.target.dataset.bind;
     if (bind) {
       setPath(bind, event.target.value);
+      if (view === "tekstar" && /\.(book|chapter|verses)$/.test(bind)) {
+        syncSelectedTextCard();
+        scheduleReadingsRefresh();
+      }
       if (bind.endsWith(".bibleId")) {
         const text = byId(state.texts, bind.split(".")[1]);
         if (text) {
@@ -984,9 +1198,67 @@
       if (item) openUrl(item.url);
     }
     if (action === "add-library") addLibrarySource(actionEl.dataset.id);
+    if (action === "add-library-stay") addLibrarySource(actionEl.dataset.id, true);
     if (action === "open-source") {
       const source = byId(state.sources, actionEl.dataset.id);
       if (source) openUrl(source.url);
+    }
+    if (action === "open-passage") openUrl(actionEl.dataset.url);
+    if (action === "open-source-card") {
+      selected.sources = actionEl.dataset.id;
+      sourcePane = "mine";
+      setView("kjelder");
+    }
+    if (action === "open-note") {
+      selected.notes = actionEl.dataset.id;
+      setView("forsking");
+    }
+    if (action === "toggle-reading") {
+      const id = actionEl.dataset.id;
+      if (expandedReadings.has(id)) expandedReadings.delete(id);
+      else expandedReadings.add(id);
+      paintReadings();
+    }
+    if (action === "save-reading") {
+      const card = readingCardsById.get(actionEl.dataset.id);
+      const source = card ? byId(state.sources, card.sourceId) : null;
+      if (!card || !source) return;
+      source.excerpts = source.excerpts || [];
+      source.excerpts.unshift({
+        id: uid(),
+        ref: card.saveRef || "",
+        body: card.saveBody || card.body || "",
+        createdAt: now(),
+      });
+      save();
+      readingsRemote = { key: "", cards: [], links: [], loading: false, error: "" };
+      render();
+    }
+    if (action === "save-excerpt") {
+      const source = byId(state.sources, actionEl.dataset.id);
+      const ref = $("#excerpt-ref")?.value.trim() || "";
+      const body = $("#excerpt-body")?.value.trim() || "";
+      if (!source) return;
+      if (!ref || !body) {
+        window.alert("Skriv både bibelstad og eit kort utdrag.");
+        return;
+      }
+      if (body.length > 1800) {
+        window.alert("Utdraget er for langt. Lim inn eit kort avsnitt, ikkje heile kapittel.");
+        return;
+      }
+      source.excerpts = source.excerpts || [];
+      source.excerpts.unshift({ id: uid(), ref, body, createdAt: now() });
+      source.updatedAt = now();
+      save();
+      render();
+    }
+    if (action === "delete-excerpt") {
+      const source = byId(state.sources, actionEl.dataset.id);
+      if (!source) return;
+      source.excerpts = (source.excerpts || []).filter((excerpt) => excerpt.id !== actionEl.dataset.excerpt);
+      save();
+      render();
     }
     if (action === "new-session") createSession();
     if (action === "session-from-text") createSession(actionEl.dataset.id);

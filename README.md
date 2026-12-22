@@ -15,8 +15,9 @@ Data blir lagra i nettlesaren på den eininga du brukar. Notat på PC-en kjem ik
 
 1. Legg inn ein tekst. Standardbibel for sitat er Bibel 2011 Nynorsk. I nedtrekkslista kan du velje andre norske og engelske biblar som er fritt lesbare på nett, eller din eigen arbeidsparafrase.
 2. Skriv observasjonar, spørsmål og historiske notat, og knyt dei til kjelder. Under **Kjelder** ligg eit bibliotek med anerkjende bibelske og historiske kjelder som er fritt lesbare på nett. Opne kjelda der, og legg henne til i di eiga liste når du vil bruke henne.
-3. Lag ei undervisingsøkt frå teksten, med mål, tidsplan, spørsmål og leiarnotat.
-4. Skriv ut eller lagre økta som PDF frå nettlesaren.
+3. Når du vel ein tekst, viser **Tekstar** avsnitt frå **Mine kjelder** som gjeld den staden. Kommentarar som Matthew Henry og Jamieson-Fausset-Brown kan appen lese sjølv når dei ligg i lista di. Andre nettstader opnar du på rett stad, og du kan lime inn eit kort utdrag.
+4. Lag ei undervisingsøkt frå teksten, med mål, tidsplan, spørsmål og leiarnotat.
+5. Skriv ut eller lagre økta som PDF frå nettlesaren.
 
 Verktøyet inneheld ikkje opphavsrettsverna bibelomsetjingar. Opne den valde bibelen på [bibel.no](https://bibel.no/nettbibelen/les/nn-2011) eller [Bible Gateway](https://www.biblegateway.com/) og lim inn sitatet. Ved sitat frå Bibel 2011: Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap.
 

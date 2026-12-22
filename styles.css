@@ -193,6 +193,36 @@ a.btn, a.btn-secondary { text-decoration: none; display: inline-flex; align-item
 
 .search-hit { width: 100%; }
 
+.text-column { min-width: 0; }
+.readings h2, .readings h3, .excerpt-box h3 { margin: 0; }
+.reading-list { display: grid; gap: 12px; }
+.reading-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--olive-2);
+  border-radius: 14px;
+}
+.reading-card h3 { font-size: 1.08rem; }
+.reading-section {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.reading-section:first-of-type { border-top: 0; padding-top: 0; }
+.reading-body {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.excerpt-box {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 980px) {
   .app { grid-template-columns: 1fr; }
   .sidebar {

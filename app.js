@@ -16,6 +16,134 @@
     "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Openberringa",
   ];
 
+  const DEFAULT_BIBLE_ID = "nn-2011";
+  const DEFAULT_TRANSLATION = "Bibel 2011 Nynorsk";
+  const NT_BOOKS = new Set([
+    "Matteus", "Markus", "Lukas", "Johannes", "Apostelgjerningane", "Romarane",
+    "1. Korintarane", "2. Korintarane", "Galatarane", "Efesarane", "Filipparane",
+    "Kolossarane", "1. Tessalonikarane", "2. Tessalonikarane", "1. Timoteus",
+    "2. Timoteus", "Titus", "Filemon", "Hebrearane", "Jakob", "1. Peter", "2. Peter",
+    "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Openberringa",
+  ]);
+  const EN_BOOKS = {
+    "1. Mosebok": "Genesis", "2. Mosebok": "Exodus", "3. Mosebok": "Leviticus",
+    "4. Mosebok": "Numbers", "5. Mosebok": "Deuteronomy", "Josva": "Joshua",
+    "Domarane": "Judges", "Rut": "Ruth", "1. Samuelsbok": "1 Samuel", "2. Samuelsbok": "2 Samuel",
+    "1. Kongebok": "1 Kings", "2. Kongebok": "2 Kings", "1. Krønikebok": "1 Chronicles",
+    "2. Krønikebok": "2 Chronicles", "Esra": "Ezra", "Nehemja": "Nehemiah", "Ester": "Esther",
+    "Job": "Job", "Salmane": "Psalm", "Ordtøka": "Proverbs", "Forkynnaren": "Ecclesiastes",
+    "Høgsongen": "Song of Songs", "Jesaja": "Isaiah", "Jeremia": "Jeremiah",
+    "Klagesongane": "Lamentations", "Esekiel": "Ezekiel", "Daniel": "Daniel", "Hosea": "Hosea",
+    "Joel": "Joel", "Amos": "Amos", "Obadja": "Obadiah", "Jona": "Jonah", "Mika": "Micah",
+    "Nahum": "Nahum", "Habakkuk": "Habakkuk", "Sefanja": "Zephaniah", "Haggai": "Haggai",
+    "Sakarja": "Zechariah", "Malaki": "Malachi", "Matteus": "Matthew", "Markus": "Mark",
+    "Lukas": "Luke", "Johannes": "John", "Apostelgjerningane": "Acts", "Romarane": "Romans",
+    "1. Korintarane": "1 Corinthians", "2. Korintarane": "2 Corinthians", "Galatarane": "Galatians",
+    "Efesarane": "Ephesians", "Filipparane": "Philippians", "Kolossarane": "Colossians",
+    "1. Tessalonikarane": "1 Thessalonians", "2. Tessalonikarane": "2 Thessalonians",
+    "1. Timoteus": "1 Timothy", "2. Timoteus": "2 Timothy", "Titus": "Titus", "Filemon": "Philemon",
+    "Hebrearane": "Hebrews", "Jakob": "James", "1. Peter": "1 Peter", "2. Peter": "2 Peter",
+    "1. Johannes": "1 John", "2. Johannes": "2 John", "3. Johannes": "3 John", "Judas": "Jude",
+    "Openberringa": "Revelation",
+  };
+  const bibelNo = (id, name, credit) => ({ id, name, group: "Norsk", source: "bibelno", slug: id, credit });
+  const gateway = (id, name, group, ntOnly = false) => ({
+    id, name, group, source: "biblegateway", version: id, ntOnly,
+    credit: `Tekst frå ${name} på Bible Gateway.`,
+  });
+  const BIBLES = [
+    bibelNo("nn-2011", "Bibel 2011 Nynorsk", "Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap."),
+    bibelNo("nb-2011", "Bibel 2011 Bokmål", "Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap."),
+    bibelNo("nn-2024", "Bibel 2024 Nynorsk", "Bibeltekst er frå Bibel 2024 © Det Norske Bibelselskap."),
+    bibelNo("nb-2024", "Bibel 2024 Bokmål", "Bibeltekst er frå Bibel 2024 © Det Norske Bibelselskap."),
+    bibelNo("nn-1978", "NO78/85 Nynorsk", "Bibeltekst er frå NO78/85 © Det Norske Bibelselskap."),
+    bibelNo("nb-1978", "NO78/85 Bokmål", "Bibeltekst er frå NO78/85 © Det Norske Bibelselskap."),
+    bibelNo("nn-1938", "Bibelen 1938 Nynorsk", "Bibelen 1938 nynorsk, Det Norske Bibelselskap."),
+    bibelNo("nb-1930", "Bibelen 1930 Bokmål", "Bibelen 1930 bokmål, Det Norske Bibelselskap."),
+    gateway("LB", "En Levende Bok (berre NT)", "Norsk", true),
+    gateway("KJ21", "21st Century King James Version (KJ21)", "Engelsk"),
+    gateway("ASV", "American Standard Version (ASV)", "Engelsk"),
+    gateway("AMP", "Amplified Bible (AMP)", "Engelsk"),
+    gateway("AMPC", "Amplified Bible, Classic Edition (AMPC)", "Engelsk"),
+    gateway("BRG", "BRG Bible (BRG)", "Engelsk"),
+    gateway("CSB", "Christian Standard Bible (CSB)", "Engelsk"),
+    gateway("CSBA", "Christian Standard Bible Anglicised (CSBA)", "Engelsk"),
+    gateway("CEB", "Common English Bible (CEB)", "Engelsk"),
+    gateway("CJB", "Complete Jewish Bible (CJB)", "Engelsk"),
+    gateway("CEV", "Contemporary English Version (CEV)", "Engelsk"),
+    gateway("DARBY", "Darby Translation (DARBY)", "Engelsk"),
+    gateway("DLNT", "Disciples' Literal New Testament (DLNT, berre NT)", "Engelsk", true),
+    gateway("DRA", "Douay-Rheims 1899 American Edition (DRA)", "Engelsk"),
+    gateway("ERV", "Easy-to-Read Version (ERV)", "Engelsk"),
+    gateway("EASY", "EasyEnglish Bible (EASY)", "Engelsk"),
+    gateway("EHV", "Evangelical Heritage Version (EHV)", "Engelsk"),
+    gateway("ESV", "English Standard Version (ESV)", "Engelsk"),
+    gateway("ESVUK", "English Standard Version Anglicised (ESVUK)", "Engelsk"),
+    gateway("EXB", "Expanded Bible (EXB)", "Engelsk"),
+    gateway("GNV", "1599 Geneva Bible (GNV)", "Engelsk"),
+    gateway("GW", "GOD'S WORD Translation (GW)", "Engelsk"),
+    gateway("GNT", "Good News Translation (GNT)", "Engelsk"),
+    gateway("HCSB", "Holman Christian Standard Bible (HCSB)", "Engelsk"),
+    gateway("ICB", "International Children's Bible (ICB)", "Engelsk"),
+    gateway("ISV", "International Standard Version (ISV)", "Engelsk"),
+    gateway("PHILLIPS", "J.B. Phillips New Testament (PHILLIPS, berre NT)", "Engelsk", true),
+    gateway("JUB", "Jubilee Bible 2000 (JUB)", "Engelsk"),
+    gateway("KJV", "King James Version (KJV)", "Engelsk"),
+    gateway("AKJV", "Authorized King James Version (AKJV)", "Engelsk"),
+    gateway("LSB", "Legacy Standard Bible (LSB)", "Engelsk"),
+    gateway("LEB", "Lexham English Bible (LEB)", "Engelsk"),
+    gateway("TLB", "Living Bible (TLB)", "Engelsk"),
+    gateway("MSG", "The Message (MSG)", "Engelsk"),
+    gateway("MEV", "Modern English Version (MEV)", "Engelsk"),
+    gateway("MOUNCE", "Mounce Reverse Interlinear New Testament (MOUNCE, berre NT)", "Engelsk", true),
+    gateway("NOG", "Names of God Bible (NOG)", "Engelsk"),
+    gateway("NABRE", "New American Bible Revised Edition (NABRE)", "Engelsk"),
+    gateway("NASB", "New American Standard Bible (NASB)", "Engelsk"),
+    gateway("NASB1995", "New American Standard Bible 1995 (NASB1995)", "Engelsk"),
+    gateway("NCB", "New Catholic Bible (NCB)", "Engelsk"),
+    gateway("NCV", "New Century Version (NCV)", "Engelsk"),
+    gateway("NET", "New English Translation (NET)", "Engelsk"),
+    gateway("NIRV", "New International Reader's Version (NIRV)", "Engelsk"),
+    gateway("NIV", "New International Version (NIV)", "Engelsk"),
+    gateway("NIVUK", "New International Version UK (NIVUK)", "Engelsk"),
+    gateway("NKJV", "New King James Version (NKJV)", "Engelsk"),
+    gateway("NLV", "New Life Version (NLV)", "Engelsk"),
+    gateway("NLT", "New Living Translation (NLT)", "Engelsk"),
+    gateway("NMB", "New Matthew Bible (NMB, berre NT)", "Engelsk", true),
+    gateway("NRSVA", "New Revised Standard Version Anglicised (NRSVA)", "Engelsk"),
+    gateway("NRSVACE", "New Revised Standard Version Anglicised Catholic Edition (NRSVACE)", "Engelsk"),
+    gateway("NRSVCE", "New Revised Standard Version Catholic Edition (NRSVCE)", "Engelsk"),
+    gateway("NRSVUE", "New Revised Standard Version Updated Edition (NRSVUE)", "Engelsk"),
+    gateway("NTFE", "New Testament for Everyone (NTFE, berre NT)", "Engelsk", true),
+    gateway("OJB", "Orthodox Jewish Bible (OJB)", "Engelsk"),
+    gateway("RGT", "Revised Geneva Translation (RGT)", "Engelsk"),
+    gateway("RSV", "Revised Standard Version (RSV)", "Engelsk"),
+    gateway("RSVCE", "Revised Standard Version Catholic Edition (RSVCE)", "Engelsk"),
+    gateway("TLV", "Tree of Life Version (TLV)", "Engelsk"),
+    gateway("VOICE", "The Voice (VOICE)", "Engelsk"),
+    gateway("WEB", "World English Bible (WEB)", "Engelsk"),
+    gateway("WE", "Worldwide English New Testament (WE, berre NT)", "Engelsk", true),
+    gateway("WYC", "Wycliffe Bible (WYC)", "Engelsk"),
+    gateway("YLT", "Young's Literal Translation (YLT)", "Engelsk"),
+    { id: "parafrase", name: "Arbeidsparafrase", group: "Anna", source: "none", credit: "Eigen arbeidsparafrase." },
+  ];
+  const BOOK_CODES = {
+    "1. Mosebok": "GEN", "2. Mosebok": "EXO", "3. Mosebok": "LEV", "4. Mosebok": "NUM", "5. Mosebok": "DEU",
+    "Josva": "JOS", "Domarane": "JDG", "Rut": "RUT", "1. Samuelsbok": "1SA", "2. Samuelsbok": "2SA",
+    "1. Kongebok": "1KI", "2. Kongebok": "2KI", "1. Krønikebok": "1CH", "2. Krønikebok": "2CH",
+    "Esra": "EZR", "Nehemja": "NEH", "Ester": "EST", "Job": "JOB", "Salmane": "PSA", "Ordtøka": "PRO",
+    "Forkynnaren": "ECC", "Høgsongen": "SNG", "Jesaja": "ISA", "Jeremia": "JER", "Klagesongane": "LAM",
+    "Esekiel": "EZK", "Daniel": "DAN", "Hosea": "HOS", "Joel": "JOL", "Amos": "AMO", "Obadja": "OBA",
+    "Jona": "JON", "Mika": "MIC", "Nahum": "NAM", "Habakkuk": "HAB", "Sefanja": "ZEP", "Haggai": "HAG",
+    "Sakarja": "ZEC", "Malaki": "MAL", "Matteus": "MAT", "Markus": "MRK", "Lukas": "LUK",
+    "Johannes": "JHN", "Apostelgjerningane": "ACT", "Romarane": "ROM", "1. Korintarane": "1CO",
+    "2. Korintarane": "2CO", "Galatarane": "GAL", "Efesarane": "EPH", "Filipparane": "PHP",
+    "Kolossarane": "COL", "1. Tessalonikarane": "1TH", "2. Tessalonikarane": "2TH",
+    "1. Timoteus": "1TI", "2. Timoteus": "2TI", "Titus": "TIT", "Filemon": "PHM", "Hebrearane": "HEB",
+    "Jakob": "JAS", "1. Peter": "1PE", "2. Peter": "2PE", "1. Johannes": "1JN", "2. Johannes": "2JN",
+    "3. Johannes": "3JN", "Judas": "JUD", "Openberringa": "REV",
+  };
+
   const NOTE_KINDS = [
     ["historisk", "Historisk"],
     ["kulturell", "Kulturell"],
@@ -146,6 +274,33 @@
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const $ = (sel, root = document) => root.querySelector(sel);
   const refOf = (text) => `${text.book} ${text.chapter},${text.verses}`.replace(/,+$/, "").trim();
+  const bibleById = (id) => BIBLES.find((bible) => bible.id === id) || BIBLES.find((bible) => bible.id === DEFAULT_BIBLE_ID);
+  const bibleForText = (text) => {
+    if (text?.bibleId) return bibleById(text.bibleId);
+    return BIBLES.find((bible) => bible.name === text?.translation) || bibleById(DEFAULT_BIBLE_ID);
+  };
+  const bibleUrl = (text) => {
+    const bible = bibleForText(text);
+    const chapter = String(text.chapter || "").trim() || "1";
+    if (bible.source === "biblegateway") {
+      const book = EN_BOOKS[text.book] || "Luke";
+      return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${book} ${chapter}`)}&version=${encodeURIComponent(bible.version)}`;
+    }
+    const slug = bible.source === "bibelno" ? bible.slug : DEFAULT_BIBLE_ID;
+    const code = BOOK_CODES[text?.book];
+    if (!code) return `https://bibel.no/nettbibelen/les/${slug}`;
+    return `https://bibel.no/nettbibelen/les/${slug}/${code}/${code}.${encodeURIComponent(chapter)}`;
+  };
+  const bibleSelect = (text) => {
+    const current = bibleForText(text).id;
+    return ["Norsk", "Engelsk", "Anna"].map((group) => `
+      <optgroup label="${group}">
+        ${BIBLES.filter((bible) => bible.group === group).map((bible) => `
+          <option value="${escapeAttr(bible.id)}" ${bible.id === current ? "selected" : ""}>${escapeHtml(bible.name)}</option>
+        `).join("")}
+      </optgroup>
+    `).join("");
+  };
   const byId = (list, id) => list.find((item) => item.id === id);
   const kindLabel = (pairs, value) => pairs.find((pair) => pair[0] === value)?.[1] || value;
 
@@ -210,10 +365,11 @@
           <h2>Føreslegen gong</h2>
           <p class="muted">Gå frå tekstobservasjon til historisk prøving, og deretter til ei økt som kan gjennomførast.</p>
           <ol>
-            <li>Lim inn teksten og skriv kva du faktisk ser.</li>
+            <li>Vel bibel, opne teksten, lim inn sitatet og skriv kva du faktisk ser.</li>
             <li>Knyt historiske og kulturelle notat til kjelder.</li>
             <li>Lag ei økt med mål, tidsbruk, spørsmål og leiarnotat.</li>
           </ol>
+          <p class="muted">Standardbibel for sitat er Bibel 2011 Nynorsk. Du kan velje andre norske og engelske biblar som er fritt lesbare på nett.</p>
         </article>
         <article class="panel stack">
           <h2>Siste økter</h2>
@@ -281,10 +437,14 @@
         </div>
       </div>
       <div class="grid-2">
-        <div class="field"><label for="translation">Omsetjing eller parafrase</label><input id="translation" data-bind="texts.${text.id}.translation" value="${escapeAttr(text.translation)}" /></div>
+        <div class="field"><label for="bible">Bibel</label><select id="bible" data-bind="texts.${text.id}.bibleId">${bibleSelect(text)}</select></div>
         <div class="field"><label for="keywords">Nøkkelord</label><input id="keywords" data-bind="texts.${text.id}.keywords" value="${escapeAttr(text.keywords)}" /></div>
       </div>
-      <div class="field"><label for="body">Tekst</label><textarea id="body" class="scripture" data-bind="texts.${text.id}.body">${escapeHtml(text.body)}</textarea></div>
+      <div class="row">
+        <button type="button" class="btn-secondary" data-action="open-bible" data-id="${text.id}">Opne i ${escapeHtml(bibleForText(text).source === "none" ? DEFAULT_TRANSLATION : bibleForText(text).name)}</button>
+        <span class="muted">${escapeHtml(bibleForText(text).credit)}</span>
+      </div>
+      <div class="field"><label for="body">Tekst</label><textarea id="body" class="scripture" data-bind="texts.${text.id}.body" placeholder="Lim inn sitat frå vald bibel">${escapeHtml(text.body)}</textarea></div>
       <div class="field"><label for="observations">Observasjonar</label><textarea id="observations" data-bind="texts.${text.id}.observations">${escapeHtml(text.observations)}</textarea></div>
       <div class="field"><label for="questions">Spørsmål til teksten</label><textarea id="questions" data-bind="texts.${text.id}.questions">${escapeHtml(text.questions)}</textarea></div>
       <div class="row">
@@ -494,7 +654,7 @@
 
   const createText = () => {
     const text = {
-      id: uid(), book: "Lukas", chapter: "", verses: "", translation: "", body: "",
+      id: uid(), book: "Lukas", chapter: "", verses: "", bibleId: DEFAULT_BIBLE_ID, translation: DEFAULT_TRANSLATION, body: "",
       observations: "", questions: "", keywords: "", createdAt: now(), updatedAt: now(),
     };
     state.texts.unshift(text);
@@ -573,7 +733,7 @@
       <h1>${escapeHtml(session.title)}</h1>
       <p>${escapeHtml(session.audience)} · ${escapeHtml(session.durationMin)} min · ${escapeHtml(session.theme)}</p>
       <h2>Tekstar</h2>
-      ${texts.map((text) => `<p><strong>${escapeHtml(refOf(text))}</strong> (${escapeHtml(text.translation)})<br>${escapeHtml(text.body).replaceAll("\n", "<br>")}</p>`).join("")}
+      ${texts.map((text) => `<p><strong>${escapeHtml(refOf(text))}</strong> (${escapeHtml(bibleForText(text).name)})<br>${escapeHtml(text.body).replaceAll("\n", "<br>")}<br><small>${escapeHtml(bibleForText(text).credit)}</small></p>`).join("")}
       <h2>Læringsmål</h2><p>${escapeHtml(session.goals).replaceAll("\n", "<br>")}</p>
       <h2>Gangen i økta</h2>
       <p><strong>Opning.</strong> ${escapeHtml(session.opening)}</p>
@@ -628,6 +788,11 @@
       sources: state.sources[0]?.id || null,
       sessions: state.sessions[0]?.id || null,
     };
+    state.texts.forEach((text) => {
+      const bible = bibleForText(text);
+      text.bibleId = bible.id;
+      text.translation = bible.name;
+    });
     save();
     render();
     event.target.value = "";
@@ -640,7 +805,17 @@
 
   document.body.addEventListener("change", (event) => {
     const bind = event.target.dataset.bind;
-    if (bind) setPath(bind, event.target.value);
+    if (bind) {
+      setPath(bind, event.target.value);
+      if (bind.endsWith(".bibleId")) {
+        const text = byId(state.texts, bind.split(".")[1]);
+        if (text) {
+          text.translation = bibleForText(text).name;
+          save();
+        }
+        render();
+      }
+    }
     const link = event.target.dataset.link;
     if (link) toggleLink(link, event.target.value, event.target.checked);
   });
@@ -667,6 +842,16 @@
     if (!actionEl) return;
     const action = actionEl.dataset.action;
     if (action === "new-text") createText();
+    if (action === "open-bible") {
+      const text = byId(state.texts, actionEl.dataset.id);
+      if (!text) return;
+      const bible = bibleForText(text);
+      if (bible.ntOnly && !NT_BOOKS.has(text.book)) {
+        window.alert(`${bible.name} har berre Det nye testamentet. Vel ei anna bibel for ${text.book}.`);
+        return;
+      }
+      window.open(bibleUrl(text), "_blank", "noopener");
+    }
     if (action === "new-note") createNote();
     if (action === "new-source") createSource();
     if (action === "new-session") createSession();
@@ -678,6 +863,12 @@
     if (action === "print-session") printSession(actionEl.dataset.id);
   });
 
+  state.texts.forEach((text) => {
+    const bible = bibleForText(text);
+    text.bibleId = bible.id;
+    text.translation = bible.name;
+  });
   if (!localStorage.getItem(STORAGE_KEY)) save();
+  else save();
   render();
 })();

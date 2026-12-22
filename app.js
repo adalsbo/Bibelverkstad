@@ -1,0 +1,683 @@
+(() => {
+  const STORAGE_KEY = "bibelverkstad.v1";
+
+  const BOOKS = [
+    "1. Mosebok", "2. Mosebok", "3. Mosebok", "4. Mosebok", "5. Mosebok",
+    "Josva", "Domarane", "Rut", "1. Samuelsbok", "2. Samuelsbok",
+    "1. Kongebok", "2. Kongebok", "1. Krønikebok", "2. Krønikebok",
+    "Esra", "Nehemja", "Ester", "Job", "Salmane", "Ordtøka", "Forkynnaren",
+    "Høgsongen", "Jesaja", "Jeremia", "Klagesongane", "Esekiel", "Daniel",
+    "Hosea", "Joel", "Amos", "Obadja", "Jona", "Mika", "Nahum", "Habakkuk",
+    "Sefanja", "Haggai", "Sakarja", "Malaki", "Matteus", "Markus", "Lukas",
+    "Johannes", "Apostelgjerningane", "Romarane", "1. Korintarane",
+    "2. Korintarane", "Galatarane", "Efesarane", "Filipparane", "Kolossarane",
+    "1. Tessalonikarane", "2. Tessalonikarane", "1. Timoteus", "2. Timoteus",
+    "Titus", "Filemon", "Hebrearane", "Jakob", "1. Peter", "2. Peter",
+    "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Openberringa",
+  ];
+
+  const NOTE_KINDS = [
+    ["historisk", "Historisk"],
+    ["kulturell", "Kulturell"],
+    ["litteraer", "Litterær"],
+    ["sprak", "Språk"],
+    ["teologisk", "Teologisk"],
+    ["anna", "Anna"],
+  ];
+
+  const SOURCE_KINDS = [
+    ["primaer", "Primærkjelde"],
+    ["kommentar", "Kommentar"],
+    ["historie", "Historieverk"],
+    ["artikkel", "Artikkel"],
+    ["anna", "Anna"],
+  ];
+
+  const uid = () => crypto.randomUUID();
+  const now = () => new Date().toISOString();
+
+  const seed = () => {
+    const textId = uid();
+    const sourceId = uid();
+    const noteId = uid();
+    const sessionId = uid();
+    return {
+      texts: [
+        {
+          id: textId,
+          book: "Lukas",
+          chapter: "10",
+          verses: "25-37",
+          translation: "Arbeidsparafrase",
+          body:
+            "Ein lovkunnig spør kva han skal gjere for å arve evig liv, og Jesus viser han til bodet om å elske Gud og nesten. Då han spør kven nesten er, fortel Jesus om ein mann som blir overfallen på vegen og ligg hjelpelaus. Ein prest og ein levitt går forbi. Ein samaritan steller såra, tek han med til eit herberge og betaler for vidare omsorg. Jesus spør kven som viste seg som nesten, og seier: Gå du og gjer like eins.",
+          observations:
+            "Samtalen startar med eit spørsmål om evig liv og endar med eit spørsmål om kven som handla som nesten.\nPresten og levitten går forbi; samaritanen, som høyraren neppe venta hjelp frå, stoggar.\nOmsuta er konkret: sår, dyr, herberge, pengar og oppfølging.",
+          questions:
+            "Kvifor vel Jesus ein samaritan som førebilete?\nKva seier vegen mellom Jerusalem og Jeriko om risiko og ansvar?\nKorleis kan teksten utfordre både religiøs plikt og fiendebilete?",
+          keywords: "neste, miskunn, samaritan, lov, handling",
+          createdAt: now(),
+          updatedAt: now(),
+        },
+      ],
+      sources: [
+        {
+          id: sourceId,
+          title: "Historisk bakgrunn for samaritanane i Det nye testamentet",
+          author: "Legg inn forfattar",
+          kind: "historie",
+          year: "",
+          citation: "Noter kapittel og sider når du har kjelda framfor deg.",
+          url: "",
+          notes:
+            "Bruk kjelda til å skilje mellom seinare kyrkjeleg tolking og det ein første tilhøyrar kunne vite om forholdet mellom jødar og samaritanar.",
+          reliability: "maa-sjekkast",
+        },
+      ],
+      notes: [
+        {
+          id: noteId,
+          title: "Samaritanar, tempel og naboskap",
+          kind: "historisk",
+          body:
+            "I det første hundreåret var forholdet mellom jødar og samaritanar prega av lang historie, ulike heilagdomar og gjensidig mistillit. Når Jesus gjer ein samaritan til den som faktisk viser miskunn, bryt forteljinga med venta roller. Vegen ned frå Jerusalem mot Jeriko var kjend som utsett for overfall, noko som gjer valet om å stogge både konkret og farleg.",
+          textIds: [textId],
+          sourceIds: [sourceId],
+          tags: "samaritan, Jeriko, nestekjærleik",
+          createdAt: now(),
+          updatedAt: now(),
+        },
+      ],
+      sessions: [
+        {
+          id: sessionId,
+          title: "Kven er nesten min?",
+          audience: "Ungdom eller vaksengruppe",
+          durationMin: 45,
+          theme: "Nestekjærleik som handling, ikkje berre definisjon",
+          textIds: [textId],
+          noteIds: [noteId],
+          goals:
+            "Deltakarane kan gjenfortelje hovudrørsla i teksten.\nDei kan peike på korleis Jesus snur spørsmålet frå «kven er nesten?» til «kven handla som nesten?».\nDei kan nemne eitt konkret uttrykk for miskunn i eiga kvardag.",
+          opening:
+            "Start med spørsmålet: Når er det lettast å gå forbi eit menneske som treng hjelp? Lat 2–3 svar kome utan å rette dei.",
+          textWork:
+            "Les teksten høgt to gonger. Første gong: lytt etter roller. Andre gong: merk kva samaritanen faktisk gjer, steg for steg. Teikn vegen og personane på tavla.",
+          discussion:
+            "Kvifor trur de presten og levitten gjekk forbi?\nKva kostar det samaritanen å stogge?\nKven blir «nesten» i dykkar miljø utan at de først tenkjer på dei slik?",
+          application:
+            "Kvar og ein skriv éi handling som er liten nok til å gjerast denne veka, og konkret nok til at nokon andre merkar henne.",
+          closing:
+            "Les siste setninga saman. Be ei kort bøn om mot til å stogge, ikkje berre til å meine rett.",
+          questions:
+            "Kva spørsmål stilte den lovkunnige først?\nKven viste seg som nesten, og korleis veit vi det?\nKva ville det koste oss å følgje opp, slik samaritanen gjorde ved herberget?",
+          materials: "Utskriven tekst eller arbeidsparafrase, tavle, lappar til ei handling.",
+          leaderNotes:
+            "Hald det historiske kort: nok til at fiendebiletet blir forståeleg, ikkje så langt at forteljinga druknar. Unngå å gjere presten og levitten til karikaturar; spør heller kva plikt eller risiko som kan ha styrt valet deira.",
+          status: "utkast",
+          createdAt: now(),
+          updatedAt: now(),
+        },
+      ],
+    };
+  };
+
+  const load = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return seed();
+      const parsed = JSON.parse(raw);
+      return {
+        texts: parsed.texts || [],
+        sources: parsed.sources || [],
+        notes: parsed.notes || [],
+        sessions: parsed.sessions || [],
+      };
+    } catch {
+      return seed();
+    }
+  };
+
+  let state = load();
+  let view = "oversikt";
+  let selected = { texts: state.texts[0]?.id || null, notes: state.notes[0]?.id || null, sources: state.sources[0]?.id || null, sessions: state.sessions[0]?.id || null };
+  let query = "";
+
+  const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const refOf = (text) => `${text.book} ${text.chapter},${text.verses}`.replace(/,+$/, "").trim();
+  const byId = (list, id) => list.find((item) => item.id === id);
+  const kindLabel = (pairs, value) => pairs.find((pair) => pair[0] === value)?.[1] || value;
+
+  const matches = (hay) => !query || hay.toLowerCase().includes(query.toLowerCase());
+
+  const setView = (next) => {
+    view = next;
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.view === view);
+    });
+    render();
+  };
+
+  const titles = {
+    oversikt: ["Arbeidsrom", "Oversikt"],
+    tekstar: ["Tekstarbeid", "Tekstar"],
+    forsking: ["Historie og tolking", "Forsking"],
+    kjelder: ["Dokumentasjon", "Kjelder"],
+    okter: ["Formidling", "Undervisingsøkter"],
+  };
+
+  const actionsForView = () => {
+    if (view === "tekstar") return `<button class="btn" data-action="new-text">Ny tekst</button>`;
+    if (view === "forsking") return `<button class="btn" data-action="new-note">Nytt notat</button>`;
+    if (view === "kjelder") return `<button class="btn" data-action="new-source">Ny kjelde</button>`;
+    if (view === "okter") return `<button class="btn" data-action="new-session">Ny økt</button>`;
+    return `
+      <button class="btn-secondary" data-action="new-text">Ny tekst</button>
+      <button class="btn" data-action="new-session">Ny økt</button>
+    `;
+  };
+
+  const empty = (text) => `<div class="empty">${text}</div>`;
+
+  const renderOverview = () => {
+    const hits = searchHits();
+    if (query) {
+      return `
+        <div class="panel">
+          <h2>Søkjetreff</h2>
+          <div class="list">
+            ${hits.length ? hits.map((hit) => `
+              <button class="list-card search-hit" data-open="${hit.view}" data-id="${hit.id}">
+                <small>${hit.label}</small>
+                <h3>${hit.title}</h3>
+                <div class="muted">${hit.excerpt}</div>
+              </button>
+            `).join("") : empty("Ingen treff. Prøv ein annan referanse, eit tema eller eit kjeldenamn.")}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="grid-3">
+        <article class="card stat"><strong>${state.texts.length}</strong><span>tekstar i arbeid</span></article>
+        <article class="card stat"><strong>${state.notes.length}</strong><span>forskingsnotat</span></article>
+        <article class="card stat"><strong>${state.sessions.length}</strong><span>undervisingsøkter</span></article>
+      </div>
+      <div class="grid-2">
+        <article class="panel stack">
+          <h2>Føreslegen gong</h2>
+          <p class="muted">Gå frå tekstobservasjon til historisk prøving, og deretter til ei økt som kan gjennomførast.</p>
+          <ol>
+            <li>Lim inn teksten og skriv kva du faktisk ser.</li>
+            <li>Knyt historiske og kulturelle notat til kjelder.</li>
+            <li>Lag ei økt med mål, tidsbruk, spørsmål og leiarnotat.</li>
+          </ol>
+        </article>
+        <article class="panel stack">
+          <h2>Siste økter</h2>
+          <div class="list">
+            ${state.sessions.slice(0, 4).map((session) => `
+              <button class="list-card" data-open="okter" data-id="${session.id}">
+                <h3>${escapeHtml(session.title)}</h3>
+                <small>${escapeHtml(session.audience || "Utan målgruppe")} · ${session.durationMin || "?"} min</small>
+              </button>
+            `).join("") || empty("Ingen økter enno.")}
+          </div>
+        </article>
+      </div>
+    `;
+  };
+
+  const searchHits = () => {
+    const hits = [];
+    state.texts.forEach((text) => {
+      const blob = `${refOf(text)} ${text.body} ${text.keywords} ${text.observations}`;
+      if (matches(blob)) hits.push({ view: "tekstar", id: text.id, label: "Tekst", title: refOf(text), excerpt: text.keywords || text.translation });
+    });
+    state.notes.forEach((note) => {
+      const blob = `${note.title} ${note.body} ${note.tags}`;
+      if (matches(blob)) hits.push({ view: "forsking", id: note.id, label: "Notat", title: note.title, excerpt: kindLabel(NOTE_KINDS, note.kind) });
+    });
+    state.sources.forEach((source) => {
+      const blob = `${source.title} ${source.author} ${source.notes} ${source.citation}`;
+      if (matches(blob)) hits.push({ view: "kjelder", id: source.id, label: "Kjelde", title: source.title, excerpt: source.author || kindLabel(SOURCE_KINDS, source.kind) });
+    });
+    state.sessions.forEach((session) => {
+      const blob = `${session.title} ${session.theme} ${session.goals} ${session.discussion}`;
+      if (matches(blob)) hits.push({ view: "okter", id: session.id, label: "Økt", title: session.title, excerpt: session.theme || session.audience });
+    });
+    return hits;
+  };
+
+  const renderTexts = () => {
+    const current = byId(state.texts, selected.texts) || state.texts[0];
+    if (current) selected.texts = current.id;
+    return `
+      <div class="split">
+        <div class="list">
+          ${state.texts.map((text) => `
+            <button class="list-card ${text.id === selected.texts ? "is-active" : ""}" data-select="texts" data-id="${text.id}">
+              <h3>${escapeHtml(refOf(text) || "Utan referanse")}</h3>
+              <small>${escapeHtml(text.translation || "Utan omsetjing")} · ${escapeHtml(text.keywords || "ingen nøkkelord")}</small>
+            </button>
+          `).join("") || empty("Legg inn den første teksten.")}
+        </div>
+        ${current ? textEditor(current) : empty("Vel eller opprett ein tekst.")}
+      </div>
+    `;
+  };
+
+  const textEditor = (text) => `
+    <article class="panel stack">
+      <div class="grid-2">
+        <div class="field"><label for="book">Bok</label>
+          <select id="book" data-bind="texts.${text.id}.book">${BOOKS.map((book) => `<option ${book === text.book ? "selected" : ""}>${book}</option>`).join("")}</select>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="chapter">Kapittel</label><input id="chapter" data-bind="texts.${text.id}.chapter" value="${escapeAttr(text.chapter)}" /></div>
+          <div class="field"><label for="verses">Vers</label><input id="verses" data-bind="texts.${text.id}.verses" value="${escapeAttr(text.verses)}" /></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="translation">Omsetjing eller parafrase</label><input id="translation" data-bind="texts.${text.id}.translation" value="${escapeAttr(text.translation)}" /></div>
+        <div class="field"><label for="keywords">Nøkkelord</label><input id="keywords" data-bind="texts.${text.id}.keywords" value="${escapeAttr(text.keywords)}" /></div>
+      </div>
+      <div class="field"><label for="body">Tekst</label><textarea id="body" class="scripture" data-bind="texts.${text.id}.body">${escapeHtml(text.body)}</textarea></div>
+      <div class="field"><label for="observations">Observasjonar</label><textarea id="observations" data-bind="texts.${text.id}.observations">${escapeHtml(text.observations)}</textarea></div>
+      <div class="field"><label for="questions">Spørsmål til teksten</label><textarea id="questions" data-bind="texts.${text.id}.questions">${escapeHtml(text.questions)}</textarea></div>
+      <div class="row">
+        <button class="btn" data-action="session-from-text" data-id="${text.id}">Lag økt frå denne teksten</button>
+        <button class="btn-danger" data-action="delete-text" data-id="${text.id}">Slett tekst</button>
+      </div>
+    </article>
+  `;
+
+  const renderNotes = () => {
+    const current = byId(state.notes, selected.notes) || state.notes[0];
+    if (current) selected.notes = current.id;
+    return `
+      <div class="split">
+        <div class="list">
+          ${state.notes.map((note) => `
+            <button class="list-card ${note.id === selected.notes ? "is-active" : ""}" data-select="notes" data-id="${note.id}">
+              <h3>${escapeHtml(note.title || "Utan tittel")}</h3>
+              <small>${kindLabel(NOTE_KINDS, note.kind)}</small>
+            </button>
+          `).join("") || empty("Ingen notat enno.")}
+        </div>
+        ${current ? noteEditor(current) : empty("Vel eller opprett eit notat.")}
+      </div>
+    `;
+  };
+
+  const noteEditor = (note) => `
+    <article class="panel stack">
+      <div class="grid-2">
+        <div class="field"><label for="note-title">Tittel</label><input id="note-title" data-bind="notes.${note.id}.title" value="${escapeAttr(note.title)}" /></div>
+        <div class="field"><label for="note-kind">Type</label>
+          <select id="note-kind" data-bind="notes.${note.id}.kind">${NOTE_KINDS.map(([value, label]) => `<option value="${value}" ${note.kind === value ? "selected" : ""}>${label}</option>`).join("")}</select>
+        </div>
+      </div>
+      <div class="field"><label for="note-body">Notat</label><textarea id="note-body" data-bind="notes.${note.id}.body">${escapeHtml(note.body)}</textarea></div>
+      <div class="field"><label for="note-tags">Emneord</label><input id="note-tags" data-bind="notes.${note.id}.tags" value="${escapeAttr(note.tags)}" /></div>
+      <div class="field">
+        <label>Knyt til tekstar</label>
+        <div class="chips">${state.texts.map((text) => `
+          <label class="chip"><input type="checkbox" data-link="notes.${note.id}.textIds" value="${text.id}" ${note.textIds.includes(text.id) ? "checked" : ""} /> ${escapeHtml(refOf(text))}</label>
+        `).join("") || "<span class='muted'>Ingen tekstar å knyte til.</span>"}</div>
+      </div>
+      <div class="field">
+        <label>Knyt til kjelder</label>
+        <div class="chips">${state.sources.map((source) => `
+          <label class="chip"><input type="checkbox" data-link="notes.${note.id}.sourceIds" value="${source.id}" ${note.sourceIds.includes(source.id) ? "checked" : ""} /> ${escapeHtml(source.title)}</label>
+        `).join("") || "<span class='muted'>Ingen kjelder å knyte til.</span>"}</div>
+      </div>
+      <button class="btn-danger" data-action="delete-note" data-id="${note.id}">Slett notat</button>
+    </article>
+  `;
+
+  const renderSources = () => {
+    const current = byId(state.sources, selected.sources) || state.sources[0];
+    if (current) selected.sources = current.id;
+    return `
+      <div class="split">
+        <div class="list">
+          ${state.sources.map((source) => `
+            <button class="list-card ${source.id === selected.sources ? "is-active" : ""}" data-select="sources" data-id="${source.id}">
+              <h3>${escapeHtml(source.title || "Utan tittel")}</h3>
+              <small>${escapeHtml(source.author || "Ukjend forfattar")} · ${kindLabel(SOURCE_KINDS, source.kind)}</small>
+            </button>
+          `).join("") || empty("Ingen kjelder enno.")}
+        </div>
+        ${current ? sourceEditor(current) : empty("Vel eller opprett ei kjelde.")}
+      </div>
+    `;
+  };
+
+  const sourceEditor = (source) => `
+    <article class="panel stack">
+      <div class="field"><label for="source-title">Tittel</label><input id="source-title" data-bind="sources.${source.id}.title" value="${escapeAttr(source.title)}" /></div>
+      <div class="grid-2">
+        <div class="field"><label for="source-author">Forfattar</label><input id="source-author" data-bind="sources.${source.id}.author" value="${escapeAttr(source.author)}" /></div>
+        <div class="field"><label for="source-year">År</label><input id="source-year" data-bind="sources.${source.id}.year" value="${escapeAttr(source.year)}" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="source-kind">Type</label>
+          <select id="source-kind" data-bind="sources.${source.id}.kind">${SOURCE_KINDS.map(([value, label]) => `<option value="${value}" ${source.kind === value ? "selected" : ""}>${label}</option>`).join("")}</select>
+        </div>
+        <div class="field"><label for="source-rel">Vurdering</label>
+          <select id="source-rel" data-bind="sources.${source.id}.reliability">
+            <option value="maa-sjekkast" ${source.reliability === "maa-sjekkast" ? "selected" : ""}>Må sjekkast</option>
+            <option value="brukande" ${source.reliability === "brukande" ? "selected" : ""}>Brukande</option>
+            <option value="sterk" ${source.reliability === "sterk" ? "selected" : ""}>Sterk</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="source-citation">Tilvising</label><input id="source-citation" data-bind="sources.${source.id}.citation" value="${escapeAttr(source.citation)}" /></div>
+      <div class="field"><label for="source-url">Lenkje</label><input id="source-url" data-bind="sources.${source.id}.url" value="${escapeAttr(source.url)}" /></div>
+      <div class="field"><label for="source-notes">Merknader</label><textarea id="source-notes" data-bind="sources.${source.id}.notes">${escapeHtml(source.notes)}</textarea></div>
+      <button class="btn-danger" data-action="delete-source" data-id="${source.id}">Slett kjelde</button>
+    </article>
+  `;
+
+  const renderSessions = () => {
+    const current = byId(state.sessions, selected.sessions) || state.sessions[0];
+    if (current) selected.sessions = current.id;
+    return `
+      <div class="split">
+        <div class="list">
+          ${state.sessions.map((session) => `
+            <button class="list-card ${session.id === selected.sessions ? "is-active" : ""}" data-select="sessions" data-id="${session.id}">
+              <h3>${escapeHtml(session.title || "Utan tittel")}</h3>
+              <small>${escapeHtml(session.audience || "Utan målgruppe")} · ${session.durationMin || "?"} min</small>
+            </button>
+          `).join("") || empty("Ingen økter enno.")}
+        </div>
+        ${current ? sessionEditor(current) : empty("Vel eller opprett ei økt.")}
+      </div>
+    `;
+  };
+
+  const sessionEditor = (session) => `
+    <article class="panel stack">
+      <div class="grid-2">
+        <div class="field"><label for="session-title">Tittel</label><input id="session-title" data-bind="sessions.${session.id}.title" value="${escapeAttr(session.title)}" /></div>
+        <div class="field"><label for="session-audience">Målgruppe</label><input id="session-audience" data-bind="sessions.${session.id}.audience" value="${escapeAttr(session.audience)}" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="session-duration">Lengd i minutt</label><input id="session-duration" data-bind="sessions.${session.id}.durationMin" value="${escapeAttr(session.durationMin)}" /></div>
+        <div class="field"><label for="session-status">Status</label>
+          <select id="session-status" data-bind="sessions.${session.id}.status">
+            <option value="utkast" ${session.status === "utkast" ? "selected" : ""}>Utkast</option>
+            <option value="klar" ${session.status === "klar" ? "selected" : ""}>Klar</option>
+            <option value="halden" ${session.status === "halden" ? "selected" : ""}>Halden</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label for="session-theme">Tema</label><input id="session-theme" data-bind="sessions.${session.id}.theme" value="${escapeAttr(session.theme)}" /></div>
+      <div class="field">
+        <label>Tekstar i økta</label>
+        <div class="chips">${state.texts.map((text) => `
+          <label class="chip"><input type="checkbox" data-link="sessions.${session.id}.textIds" value="${text.id}" ${session.textIds.includes(text.id) ? "checked" : ""} /> ${escapeHtml(refOf(text))}</label>
+        `).join("") || "<span class='muted'>Ingen tekstar enno.</span>"}</div>
+      </div>
+      <div class="field">
+        <label>Forskingsnotat</label>
+        <div class="chips">${state.notes.map((note) => `
+          <label class="chip"><input type="checkbox" data-link="sessions.${session.id}.noteIds" value="${note.id}" ${session.noteIds.includes(note.id) ? "checked" : ""} /> ${escapeHtml(note.title)}</label>
+        `).join("") || "<span class='muted'>Ingen notat enno.</span>"}</div>
+      </div>
+      <div class="field"><label for="session-goals">Læringsmål</label><textarea id="session-goals" data-bind="sessions.${session.id}.goals">${escapeHtml(session.goals)}</textarea></div>
+      <div class="timeline">
+        ${blockField(session, "opening", "Opning")}
+        ${blockField(session, "textWork", "Tekstarbeid")}
+        ${blockField(session, "discussion", "Samtale")}
+        ${blockField(session, "application", "Bruk")}
+        ${blockField(session, "closing", "Avslutning")}
+      </div>
+      <div class="field"><label for="session-questions">Spørsmål til gruppa</label><textarea id="session-questions" data-bind="sessions.${session.id}.questions">${escapeHtml(session.questions)}</textarea></div>
+      <div class="field"><label for="session-materials">Materiell</label><textarea id="session-materials" data-bind="sessions.${session.id}.materials">${escapeHtml(session.materials)}</textarea></div>
+      <div class="field"><label for="session-leader">Leiarnotat</label><textarea id="session-leader" data-bind="sessions.${session.id}.leaderNotes">${escapeHtml(session.leaderNotes)}</textarea></div>
+      <div class="row">
+        <button class="btn" data-action="print-session" data-id="${session.id}">Skriv ut økta</button>
+        <button class="btn-danger" data-action="delete-session" data-id="${session.id}">Slett økt</button>
+      </div>
+    </article>
+  `;
+
+  const blockField = (session, key, label) => `
+    <div class="block">
+      <label for="session-${session.id}-${key}"><strong>${label}</strong></label>
+      <textarea id="session-${session.id}-${key}" data-bind="sessions.${session.id}.${key}">${escapeHtml(session[key] || "")}</textarea>
+    </div>
+  `;
+
+  const render = () => {
+    const [kicker, title] = titles[view];
+    $("#view-kicker").textContent = kicker;
+    $("#view-title").textContent = title;
+    $("#topbar-actions").innerHTML = actionsForView();
+    const root = $("#view-root");
+    if (view === "oversikt") root.innerHTML = renderOverview();
+    if (view === "tekstar") root.innerHTML = renderTexts();
+    if (view === "forsking") root.innerHTML = renderNotes();
+    if (view === "kjelder") root.innerHTML = renderSources();
+    if (view === "okter") root.innerHTML = renderSessions();
+  };
+
+  const escapeHtml = (value) => String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+  const escapeAttr = (value) => escapeHtml(value).replaceAll('"', "&quot;");
+
+  const setPath = (path, value) => {
+    const [collection, id, field] = path.split(".");
+    const item = byId(state[collection], id);
+    if (!item) return;
+    item[field] = field === "durationMin" ? Number(value) || value : value;
+    item.updatedAt = now();
+    save();
+  };
+
+  const toggleLink = (path, value, checked) => {
+    const [collection, id, field] = path.split(".");
+    const item = byId(state[collection], id);
+    if (!item) return;
+    const set = new Set(item[field] || []);
+    if (checked) set.add(value); else set.delete(value);
+    item[field] = [...set];
+    save();
+  };
+
+  const createText = () => {
+    const text = {
+      id: uid(), book: "Lukas", chapter: "", verses: "", translation: "", body: "",
+      observations: "", questions: "", keywords: "", createdAt: now(), updatedAt: now(),
+    };
+    state.texts.unshift(text);
+    selected.texts = text.id;
+    save();
+    setView("tekstar");
+  };
+
+  const createNote = () => {
+    const note = {
+      id: uid(), title: "Nytt notat", kind: "historisk", body: "", textIds: selected.texts ? [selected.texts] : [],
+      sourceIds: [], tags: "", createdAt: now(), updatedAt: now(),
+    };
+    state.notes.unshift(note);
+    selected.notes = note.id;
+    save();
+    setView("forsking");
+  };
+
+  const createSource = () => {
+    const source = {
+      id: uid(), title: "Ny kjelde", author: "", kind: "kommentar", year: "", citation: "",
+      url: "", notes: "", reliability: "maa-sjekkast",
+    };
+    state.sources.unshift(source);
+    selected.sources = source.id;
+    save();
+    setView("kjelder");
+  };
+
+  const sessionFromText = (text) => ({
+    id: uid(),
+    title: text ? `Økt om ${refOf(text)}` : "Ny undervisingsøkt",
+    audience: "",
+    durationMin: 45,
+    theme: text?.keywords || "",
+    textIds: text ? [text.id] : [],
+    noteIds: text ? state.notes.filter((note) => note.textIds.includes(text.id)).map((note) => note.id) : [],
+    goals: "Deltakarane kan gjenfortelje teksten.\nDei kan skilje mellom observasjon og eiga tolking.\nDei kan knyte teksten til eit konkret spørsmål i eige liv.",
+    opening: "",
+    textWork: text ? `Les ${refOf(text)} høgt. Merk roller, gjentakingar og overraskingar.` : "",
+    discussion: text?.questions || "",
+    application: "",
+    closing: "",
+    questions: text?.questions || "",
+    materials: "Tekstutskrift, tavle eller ark.",
+    leaderNotes: text?.observations || "",
+    status: "utkast",
+    createdAt: now(),
+    updatedAt: now(),
+  });
+
+  const createSession = (textId) => {
+    const session = sessionFromText(byId(state.texts, textId));
+    state.sessions.unshift(session);
+    selected.sessions = session.id;
+    save();
+    setView("okter");
+  };
+
+  const removeFrom = (collection, id, selectedKey) => {
+    state[collection] = state[collection].filter((item) => item.id !== id);
+    selected[selectedKey] = state[collection][0]?.id || null;
+    save();
+    render();
+  };
+
+  const printSession = (id) => {
+    const session = byId(state.sessions, id);
+    if (!session) return;
+    const texts = session.textIds.map((textId) => byId(state.texts, textId)).filter(Boolean);
+    const notes = session.noteIds.map((noteId) => byId(state.notes, noteId)).filter(Boolean);
+    const printRoot = $("#print-root");
+    printRoot.hidden = false;
+    printRoot.innerHTML = `
+      <h1>${escapeHtml(session.title)}</h1>
+      <p>${escapeHtml(session.audience)} · ${escapeHtml(session.durationMin)} min · ${escapeHtml(session.theme)}</p>
+      <h2>Tekstar</h2>
+      ${texts.map((text) => `<p><strong>${escapeHtml(refOf(text))}</strong> (${escapeHtml(text.translation)})<br>${escapeHtml(text.body).replaceAll("\n", "<br>")}</p>`).join("")}
+      <h2>Læringsmål</h2><p>${escapeHtml(session.goals).replaceAll("\n", "<br>")}</p>
+      <h2>Gangen i økta</h2>
+      <p><strong>Opning.</strong> ${escapeHtml(session.opening)}</p>
+      <p><strong>Tekstarbeid.</strong> ${escapeHtml(session.textWork)}</p>
+      <p><strong>Samtale.</strong> ${escapeHtml(session.discussion)}</p>
+      <p><strong>Bruk.</strong> ${escapeHtml(session.application)}</p>
+      <p><strong>Avslutning.</strong> ${escapeHtml(session.closing)}</p>
+      <h2>Spørsmål</h2><p>${escapeHtml(session.questions).replaceAll("\n", "<br>")}</p>
+      <h2>Materiell</h2><p>${escapeHtml(session.materials)}</p>
+      <h2>Leiarnotat</h2><p>${escapeHtml(session.leaderNotes)}</p>
+      <h2>Bakgrunn</h2>
+      ${notes.map((note) => `<p><strong>${escapeHtml(note.title)}.</strong> ${escapeHtml(note.body)}</p>`).join("")}
+    `;
+    window.print();
+    printRoot.hidden = true;
+  };
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.dataset.view));
+  });
+
+  $("#global-search").addEventListener("input", (event) => {
+    query = event.target.value.trim();
+    if (view !== "oversikt") setView("oversikt");
+    else render();
+  });
+
+  $("#btn-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "bibelverkstad.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  $("#btn-import").addEventListener("click", () => $("#import-file").click());
+  $("#import-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const parsed = JSON.parse(await file.text());
+    state = {
+      texts: parsed.texts || [],
+      sources: parsed.sources || [],
+      notes: parsed.notes || [],
+      sessions: parsed.sessions || [],
+    };
+    selected = {
+      texts: state.texts[0]?.id || null,
+      notes: state.notes[0]?.id || null,
+      sources: state.sources[0]?.id || null,
+      sessions: state.sessions[0]?.id || null,
+    };
+    save();
+    render();
+    event.target.value = "";
+  });
+
+  document.body.addEventListener("input", (event) => {
+    const bind = event.target.dataset.bind;
+    if (bind) setPath(bind, event.target.value);
+  });
+
+  document.body.addEventListener("change", (event) => {
+    const bind = event.target.dataset.bind;
+    if (bind) setPath(bind, event.target.value);
+    const link = event.target.dataset.link;
+    if (link) toggleLink(link, event.target.value, event.target.checked);
+  });
+
+  document.body.addEventListener("click", (event) => {
+    const actionEl = event.target.closest("[data-action]");
+    const selectEl = event.target.closest("[data-select]");
+    const openEl = event.target.closest("[data-open]");
+    if (selectEl) {
+      selected[selectEl.dataset.select] = selectEl.dataset.id;
+      render();
+    }
+    if (openEl) {
+      const nextView = openEl.dataset.open;
+      const id = openEl.dataset.id;
+      if (nextView === "tekstar") selected.texts = id;
+      if (nextView === "forsking") selected.notes = id;
+      if (nextView === "kjelder") selected.sources = id;
+      if (nextView === "okter") selected.sessions = id;
+      query = "";
+      $("#global-search").value = "";
+      setView(nextView);
+    }
+    if (!actionEl) return;
+    const action = actionEl.dataset.action;
+    if (action === "new-text") createText();
+    if (action === "new-note") createNote();
+    if (action === "new-source") createSource();
+    if (action === "new-session") createSession();
+    if (action === "session-from-text") createSession(actionEl.dataset.id);
+    if (action === "delete-text") removeFrom("texts", actionEl.dataset.id, "texts");
+    if (action === "delete-note") removeFrom("notes", actionEl.dataset.id, "notes");
+    if (action === "delete-source") removeFrom("sources", actionEl.dataset.id, "sources");
+    if (action === "delete-session") removeFrom("sessions", actionEl.dataset.id, "sessions");
+    if (action === "print-session") printSession(actionEl.dataset.id);
+  });
+
+  if (!localStorage.getItem(STORAGE_KEY)) save();
+  render();
+})();

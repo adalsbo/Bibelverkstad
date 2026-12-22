@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bibelverkstad</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">Β</span>
+          <div>
+            <strong>Bibelverkstad</strong>
+            <p>Forsking, tekst og undervisning</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Hovudmeny">
+          <button type="button" data-view="oversikt" class="nav-btn is-active">Oversikt</button>
+          <button type="button" data-view="tekstar" class="nav-btn">Tekstar</button>
+          <button type="button" data-view="forsking" class="nav-btn">Forsking</button>
+          <button type="button" data-view="kjelder" class="nav-btn">Kjelder</button>
+          <button type="button" data-view="okter" class="nav-btn">Undervisingsøkter</button>
+        </nav>
+        <div class="sidebar-foot">
+          <label class="search-label" for="global-search">Søk</label>
+          <input id="global-search" type="search" placeholder="Referanse, tema, kjelde…" />
+          <div class="sidebar-actions">
+            <button type="button" id="btn-export" class="ghost">Eksporter</button>
+            <button type="button" id="btn-import" class="ghost">Importer</button>
+            <input id="import-file" type="file" accept="application/json" hidden />
+          </div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="view-kicker">Arbeidsrom</p>
+            <h1 id="view-title">Oversikt</h1>
+          </div>
+          <div class="topbar-actions" id="topbar-actions"></div>
+        </header>
+        <section id="view-root" class="view-root" aria-live="polite"></section>
+      </main>
+    </div>
+    <div id="print-root" class="print-root" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

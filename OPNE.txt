@@ -1,0 +1,13 @@
+Bibelverkstad — opne utan Git
+
+1. Opne mappa Bibelverkstad.
+2. Dobbeltklikk index.html.
+3. Verktøyet opnar seg i nettlesaren.
+
+Git trengst ikkje. Node trengst ikkje.
+
+Om du vil arbeide vidare i Grok Build:
+- Vel File / Open Folder
+- Vel mappa Bibelverkstad
+
+Data blir lagra i nettlesaren på den maskina du brukar.

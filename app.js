@@ -690,6 +690,12 @@
     }, 350);
   };
 
+  const syncSelectedTextCard = () => {
+    const text = byId(state.texts, selected.texts);
+    const card = document.querySelector(`.list-card[data-select="texts"][data-id="${selected.texts}"] h3`);
+    if (text && card) card.textContent = refOf(text) || "Utan referanse";
+  };
+
   const renderNotes = () => {
     const current = byId(state.notes, selected.notes) || state.notes[0];
     if (current) selected.notes = current.id;
@@ -1107,14 +1113,20 @@
   document.body.addEventListener("input", (event) => {
     const bind = event.target.dataset.bind;
     if (bind) setPath(bind, event.target.value);
-    if (bind && view === "tekstar" && /\.(chapter|verses)$/.test(bind)) scheduleReadingsRefresh();
+    if (bind && view === "tekstar" && /\.(chapter|verses)$/.test(bind)) {
+      syncSelectedTextCard();
+      scheduleReadingsRefresh();
+    }
   });
 
   document.body.addEventListener("change", (event) => {
     const bind = event.target.dataset.bind;
     if (bind) {
       setPath(bind, event.target.value);
-      if (view === "tekstar" && /\.(book|chapter|verses)$/.test(bind)) scheduleReadingsRefresh();
+      if (view === "tekstar" && /\.(book|chapter|verses)$/.test(bind)) {
+        syncSelectedTextCard();
+        scheduleReadingsRefresh();
+      }
       if (bind.endsWith(".bibleId")) {
         const text = byId(state.texts, bind.split(".")[1]);
         if (text) {

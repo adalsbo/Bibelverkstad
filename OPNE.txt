@@ -11,3 +11,8 @@ Om du vil arbeide vidare i Grok Build:
 - Vel mappa Bibelverkstad
 
 Data blir lagra i nettlesaren på den maskina du brukar.
+
+På iPad og iPhone:
+1. Opne nettadressa til Bibelverkstad i Safari.
+2. Trykk Del.
+3. Vel Legg til på Heim-skjerm.

@@ -7,7 +7,9 @@ Eit lokalt arbeidsrom for bibelsk og historisk forsking, tekstarbeid og utarbeid
 1. Opne `index.html` i nettlesaren, eller
 2. køyr ein lokal tenar og gå til `http://127.0.0.1:4173`.
 
-Data blir lagra i nettlesaren på denne maskina. Bruk **Eksporter** for tryggingskopi.
+På iPad og iPhone: opne nettadressa i Safari, trykk **Del**, og vel **Legg til på Heim-skjerm**.
+
+Data blir lagra i nettlesaren på den eininga du brukar. Notat på PC-en kjem ikkje automatisk over til iPad. Bruk **Eksporter** på den eine eininga og **Importer** på den andre.
 
 ## Arbeidsflyt
 

@@ -11,9 +11,9 @@ Data blir lagra i nettlesaren på denne maskina. Bruk **Eksporter** for trygging
 
 ## Arbeidsflyt
 
-1. Legg inn ein tekst. Standardbibel for sitat er Bibel 2011 Nynorsk på bibel.no. Du kan òg bruke din eigen arbeidsparafrase.
+1. Legg inn ein tekst. Standardbibel for sitat er Bibel 2011 Nynorsk. I nedtrekkslista kan du velje andre norske og engelske biblar som er fritt lesbare på nett, eller din eigen arbeidsparafrase.
 2. Skriv observasjonar, spørsmål og historiske notat, og knyt dei til kjelder.
 3. Lag ei undervisingsøkt frå teksten, med mål, tidsplan, spørsmål og leiarnotat.
 4. Skriv ut eller lagre økta som PDF frå nettlesaren.
 
-Verktøyet inneheld ikkje opphavsrettsverna bibelomsetjingar. Opne Bibel 2011 Nynorsk på [bibel.no](https://bibel.no/nettbibelen/les/nn-2011) og lim inn sitatet. Ved sitat: Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap.
+Verktøyet inneheld ikkje opphavsrettsverna bibelomsetjingar. Opne den valde bibelen på [bibel.no](https://bibel.no/nettbibelen/les/nn-2011) eller [Bible Gateway](https://www.biblegateway.com/) og lim inn sitatet. Ved sitat frå Bibel 2011: Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap.

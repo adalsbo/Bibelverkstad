@@ -597,6 +597,30 @@
     `;
   };
 
+  const renderKindleRecipe = () => `
+    <article class="panel stack kindle-recipe">
+      <div>
+        <p class="eyebrow">Oppskrift</p>
+        <h2>Kindle-bok som kjelde</h2>
+      </div>
+      <p>Bibelverkstad kan ikkje opne Kindle-biblioteket og lese bøkene derifrå. Du les boka i Kindle, og fører inn det du vil bruke i arbeidet.</p>
+      <ol>
+        <li>Opne boka i Kindle-appen, eller på Kindle for nett.</li>
+        <li>Gå til <strong>Kjelder</strong>, og trykk <strong>Ny kjelde</strong>.</li>
+        <li>Skriv tittel og forfattar. Vel type <strong>Kommentar</strong> eller <strong>Anna</strong>.</li>
+        <li>I merknadene kan du skrive at boka ligg i Kindle-biblioteket ditt.</li>
+        <li>Les eit avsnitt. Skriv notatet med eigne ord, eller lim inn eit kort sitat.</li>
+        <li>Gå til <strong>Forsking</strong>, lag eit notat, og kryss av for boka under <strong>Knyt til kjelder</strong>.</li>
+      </ol>
+      <p class="muted">Markeringane dine ligg i Kindle-notatboka. Kopier berre det du treng. Lim ikkje inn heile kapittel.</p>
+      <div class="row">
+        <button type="button" class="btn" data-action="open-kindle">Opne Kindle for nett</button>
+        <button type="button" class="btn-secondary" data-action="open-kindle-notebook">Opne Kindle-notatboka</button>
+        <button type="button" class="btn-secondary" data-action="new-source">Ny kjelde</button>
+      </div>
+    </article>
+  `;
+
   const renderSources = () => {
     const current = byId(state.sources, selected.sources) || state.sources[0];
     if (current) selected.sources = current.id;
@@ -604,8 +628,9 @@
       <div class="row source-tabs">
         <button type="button" class="btn-secondary ${sourcePane === "bibliotek" ? "is-active" : ""}" data-action="source-pane" data-id="bibliotek">Kjeldebibliotek</button>
         <button type="button" class="btn-secondary ${sourcePane === "mine" ? "is-active" : ""}" data-action="source-pane" data-id="mine">Mine kjelder (${state.sources.length})</button>
+        <button type="button" class="btn-secondary ${sourcePane === "kindle" ? "is-active" : ""}" data-action="source-pane" data-id="kindle">Kindle-bok</button>
       </div>
-      ${sourcePane === "bibliotek" ? renderLibrary() : `
+      ${sourcePane === "bibliotek" ? renderLibrary() : sourcePane === "kindle" ? renderKindleRecipe() : `
         <div class="split">
           <div class="list">
             ${state.sources.map((source) => `
@@ -988,6 +1013,8 @@
       const source = byId(state.sources, actionEl.dataset.id);
       if (source) openUrl(source.url);
     }
+    if (action === "open-kindle") openUrl("https://read.amazon.com/");
+    if (action === "open-kindle-notebook") openUrl("https://read.amazon.com/notebook");
     if (action === "new-session") createSession();
     if (action === "session-from-text") createSession(actionEl.dataset.id);
     if (action === "delete-text") removeFrom("texts", actionEl.dataset.id, "texts");

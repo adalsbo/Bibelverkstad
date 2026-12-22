@@ -160,6 +160,8 @@
     ["artikkel", "Artikkel"],
     ["anna", "Anna"],
   ];
+  const LIBRARY = window.BIBELVERKSTAD_LIBRARY || [];
+  const LIBRARY_GROUPS = ["Bibeltekst", "Grunnspråk og handskrift", "Jødisk bakgrunn", "Samtidshistorie", "Tidleg kyrkje", "Oppslagsverk"];
 
   const uid = () => crypto.randomUUID();
   const now = () => new Date().toISOString();
@@ -270,6 +272,9 @@
   let view = "oversikt";
   let selected = { texts: state.texts[0]?.id || null, notes: state.notes[0]?.id || null, sources: state.sources[0]?.id || null, sessions: state.sessions[0]?.id || null };
   let query = "";
+  let sourcePane = "bibliotek";
+  let libraryFilter = "alle";
+  let selectedLibrary = LIBRARY[0]?.id || null;
 
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -300,6 +305,49 @@
         `).join("")}
       </optgroup>
     `).join("");
+  };
+  const safeUrl = (url) => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+    } catch {
+      return "";
+    }
+  };
+  const openUrl = (url) => {
+    const href = safeUrl(url);
+    if (!href) {
+      window.alert("Denne kjelda har inga gyldig lenkje.");
+      return;
+    }
+    window.open(href, "_blank", "noopener");
+  };
+  const addLibrarySource = (id) => {
+    const item = LIBRARY.find((entry) => entry.id === id);
+    if (!item) return;
+    const existing = state.sources.find((source) => source.catalogId === item.id);
+    if (existing) {
+      selected.sources = existing.id;
+      sourcePane = "mine";
+      setView("kjelder");
+      return;
+    }
+    state.sources.unshift({
+      id: uid(),
+      catalogId: item.id,
+      title: item.title,
+      author: item.author,
+      kind: item.kind,
+      year: item.year,
+      citation: item.citation,
+      url: item.url,
+      notes: item.notes,
+      reliability: item.reliability,
+    });
+    selected.sources = state.sources[0].id;
+    sourcePane = "mine";
+    save();
+    setView("kjelder");
   };
   const byId = (list, id) => list.find((item) => item.id === id);
   const kindLabel = (pairs, value) => pairs.find((pair) => pair[0] === value)?.[1] || value;
@@ -370,6 +418,7 @@
             <li>Lag ei økt med mål, tidsbruk, spørsmål og leiarnotat.</li>
           </ol>
           <p class="muted">Standardbibel for sitat er Bibel 2011 Nynorsk. Du kan velje andre norske og engelske biblar som er fritt lesbare på nett.</p>
+          <p class="muted">Under Kjelder ligg eit bibliotek med anerkjende bibelske og historiske kjelder du kan opne på nett.</p>
         </article>
         <article class="panel stack">
           <h2>Siste økter</h2>
@@ -399,6 +448,10 @@
     state.sources.forEach((source) => {
       const blob = `${source.title} ${source.author} ${source.notes} ${source.citation}`;
       if (matches(blob)) hits.push({ view: "kjelder", id: source.id, label: "Kjelde", title: source.title, excerpt: source.author || kindLabel(SOURCE_KINDS, source.kind) });
+    });
+    LIBRARY.forEach((item) => {
+      const blob = `${item.title} ${item.author} ${item.notes} ${item.use} ${item.citation} ${item.group}`;
+      if (matches(blob)) hits.push({ view: "bibliotek", id: item.id, label: "Kjeldebibliotek", title: item.title, excerpt: item.use });
     });
     state.sessions.forEach((session) => {
       const blob = `${session.title} ${session.theme} ${session.goals} ${session.discussion}`;
@@ -498,26 +551,79 @@
     </article>
   `;
 
+  const libraryItems = () => LIBRARY.filter((item) => libraryFilter === "alle" || item.group === libraryFilter);
+
+  const renderLibrary = () => {
+    const items = libraryItems();
+    const current = items.find((item) => item.id === selectedLibrary) || items[0] || null;
+    if (current) selectedLibrary = current.id;
+    const added = current ? state.sources.find((source) => source.catalogId === current.id) : null;
+    return `
+      <div class="panel stack">
+        <p class="muted">Dette er anerkjende kjelder som er fritt lesbare på nett. Opne kjelda, og legg henne til i lista di når du vil knyte henne til eit notat. Verktøyet kopierer ikkje inn heile tekstar.</p>
+        <div class="chips">
+          <button type="button" class="chip ${libraryFilter === "alle" ? "is-active" : ""}" data-action="library-filter" data-id="alle">Alle</button>
+          ${LIBRARY_GROUPS.map((group) => `
+            <button type="button" class="chip ${libraryFilter === group ? "is-active" : ""}" data-action="library-filter" data-id="${escapeAttr(group)}">${escapeHtml(group)}</button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="split">
+        <div class="list">
+          ${items.map((item) => `
+            <button class="list-card ${item.id === selectedLibrary ? "is-active" : ""}" data-select="library" data-id="${item.id}">
+              <h3>${escapeHtml(item.title)}</h3>
+              <small>${escapeHtml(item.author)} · ${escapeHtml(item.group)}</small>
+            </button>
+          `).join("") || empty("Ingen kjelder i denne gruppa.")}
+        </div>
+        ${current ? `
+          <article class="panel stack">
+            <div>
+              <p class="eyebrow">${escapeHtml(current.group)}</p>
+              <h2>${escapeHtml(current.title)}</h2>
+              <p class="muted">${escapeHtml(current.author)}${current.year ? ` · ${escapeHtml(current.year)}` : ""} · ${kindLabel(SOURCE_KINDS, current.kind)}</p>
+            </div>
+            <p>${escapeHtml(current.use)}</p>
+            <p class="muted">${escapeHtml(current.notes)}</p>
+            <p><strong>Tilvising.</strong> ${escapeHtml(current.citation)}</p>
+            <div class="row">
+              <button type="button" class="btn" data-action="open-library" data-id="${current.id}">Opne kjelda</button>
+              <button type="button" class="btn-secondary" data-action="add-library" data-id="${current.id}">${added ? "Vis i mine kjelder" : "Legg til i mine kjelder"}</button>
+            </div>
+          </article>
+        ` : empty("Vel ei kjelde i biblioteket.")}
+      </div>
+    `;
+  };
+
   const renderSources = () => {
     const current = byId(state.sources, selected.sources) || state.sources[0];
     if (current) selected.sources = current.id;
     return `
-      <div class="split">
-        <div class="list">
-          ${state.sources.map((source) => `
-            <button class="list-card ${source.id === selected.sources ? "is-active" : ""}" data-select="sources" data-id="${source.id}">
-              <h3>${escapeHtml(source.title || "Utan tittel")}</h3>
-              <small>${escapeHtml(source.author || "Ukjend forfattar")} · ${kindLabel(SOURCE_KINDS, source.kind)}</small>
-            </button>
-          `).join("") || empty("Ingen kjelder enno.")}
-        </div>
-        ${current ? sourceEditor(current) : empty("Vel eller opprett ei kjelde.")}
+      <div class="row source-tabs">
+        <button type="button" class="btn-secondary ${sourcePane === "bibliotek" ? "is-active" : ""}" data-action="source-pane" data-id="bibliotek">Kjeldebibliotek</button>
+        <button type="button" class="btn-secondary ${sourcePane === "mine" ? "is-active" : ""}" data-action="source-pane" data-id="mine">Mine kjelder (${state.sources.length})</button>
       </div>
+      ${sourcePane === "bibliotek" ? renderLibrary() : `
+        <div class="split">
+          <div class="list">
+            ${state.sources.map((source) => `
+              <button class="list-card ${source.id === selected.sources ? "is-active" : ""}" data-select="sources" data-id="${source.id}">
+                <h3>${escapeHtml(source.title || "Utan tittel")}</h3>
+                <small>${escapeHtml(source.author || "Ukjend forfattar")} · ${kindLabel(SOURCE_KINDS, source.kind)}</small>
+              </button>
+            `).join("") || empty("Ingen kjelder enno.")}
+          </div>
+          ${current ? sourceEditor(current) : empty("Vel eller opprett ei kjelde.")}
+        </div>
+      `}
     `;
   };
 
   const sourceEditor = (source) => `
     <article class="panel stack">
+      ${safeUrl(source.url) ? `<div class="row"><button type="button" class="btn" data-action="open-source" data-id="${source.id}">Opne kjelda</button></div>` : ""}
       <div class="field"><label for="source-title">Tittel</label><input id="source-title" data-bind="sources.${source.id}.title" value="${escapeAttr(source.title)}" /></div>
       <div class="grid-2">
         <div class="field"><label for="source-author">Forfattar</label><input id="source-author" data-bind="sources.${source.id}.author" value="${escapeAttr(source.author)}" /></div>
@@ -825,7 +931,8 @@
     const selectEl = event.target.closest("[data-select]");
     const openEl = event.target.closest("[data-open]");
     if (selectEl) {
-      selected[selectEl.dataset.select] = selectEl.dataset.id;
+      if (selectEl.dataset.select === "library") selectedLibrary = selectEl.dataset.id;
+      else selected[selectEl.dataset.select] = selectEl.dataset.id;
       render();
     }
     if (openEl) {
@@ -833,11 +940,18 @@
       const id = openEl.dataset.id;
       if (nextView === "tekstar") selected.texts = id;
       if (nextView === "forsking") selected.notes = id;
-      if (nextView === "kjelder") selected.sources = id;
+      if (nextView === "kjelder") {
+        selected.sources = id;
+        sourcePane = "mine";
+      }
+      if (nextView === "bibliotek") {
+        selectedLibrary = id;
+        sourcePane = "bibliotek";
+      }
       if (nextView === "okter") selected.sessions = id;
       query = "";
       $("#global-search").value = "";
-      setView(nextView);
+      setView(nextView === "bibliotek" ? "kjelder" : nextView);
     }
     if (!actionEl) return;
     const action = actionEl.dataset.action;
@@ -853,7 +967,27 @@
       window.open(bibleUrl(text), "_blank", "noopener");
     }
     if (action === "new-note") createNote();
-    if (action === "new-source") createSource();
+    if (action === "new-source") {
+      sourcePane = "mine";
+      createSource();
+    }
+    if (action === "source-pane") {
+      sourcePane = actionEl.dataset.id;
+      render();
+    }
+    if (action === "library-filter") {
+      libraryFilter = actionEl.dataset.id;
+      render();
+    }
+    if (action === "open-library") {
+      const item = LIBRARY.find((entry) => entry.id === actionEl.dataset.id);
+      if (item) openUrl(item.url);
+    }
+    if (action === "add-library") addLibrarySource(actionEl.dataset.id);
+    if (action === "open-source") {
+      const source = byId(state.sources, actionEl.dataset.id);
+      if (source) openUrl(source.url);
+    }
     if (action === "new-session") createSession();
     if (action === "session-from-text") createSession(actionEl.dataset.id);
     if (action === "delete-text") removeFrom("texts", actionEl.dataset.id, "texts");

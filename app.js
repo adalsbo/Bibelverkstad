@@ -16,6 +16,26 @@
     "1. Johannes", "2. Johannes", "3. Johannes", "Judas", "Openberringa",
   ];
 
+  const DEFAULT_TRANSLATION = "Bibel 2011 Nynorsk";
+  const BIBLE_CREDIT = "Bibeltekst er frå Bibel 2011 © Det Norske Bibelselskap.";
+  const BIBLE_HOME = "https://bibel.no/nettbibelen/les/nn-2011";
+  const BOOK_CODES = {
+    "1. Mosebok": "GEN", "2. Mosebok": "EXO", "3. Mosebok": "LEV", "4. Mosebok": "NUM", "5. Mosebok": "DEU",
+    "Josva": "JOS", "Domarane": "JDG", "Rut": "RUT", "1. Samuelsbok": "1SA", "2. Samuelsbok": "2SA",
+    "1. Kongebok": "1KI", "2. Kongebok": "2KI", "1. Krønikebok": "1CH", "2. Krønikebok": "2CH",
+    "Esra": "EZR", "Nehemja": "NEH", "Ester": "EST", "Job": "JOB", "Salmane": "PSA", "Ordtøka": "PRO",
+    "Forkynnaren": "ECC", "Høgsongen": "SNG", "Jesaja": "ISA", "Jeremia": "JER", "Klagesongane": "LAM",
+    "Esekiel": "EZK", "Daniel": "DAN", "Hosea": "HOS", "Joel": "JOL", "Amos": "AMO", "Obadja": "OBA",
+    "Jona": "JON", "Mika": "MIC", "Nahum": "NAM", "Habakkuk": "HAB", "Sefanja": "ZEP", "Haggai": "HAG",
+    "Sakarja": "ZEC", "Malaki": "MAL", "Matteus": "MAT", "Markus": "MRK", "Lukas": "LUK",
+    "Johannes": "JHN", "Apostelgjerningane": "ACT", "Romarane": "ROM", "1. Korintarane": "1CO",
+    "2. Korintarane": "2CO", "Galatarane": "GAL", "Efesarane": "EPH", "Filipparane": "PHP",
+    "Kolossarane": "COL", "1. Tessalonikarane": "1TH", "2. Tessalonikarane": "2TH",
+    "1. Timoteus": "1TI", "2. Timoteus": "2TI", "Titus": "TIT", "Filemon": "PHM", "Hebrearane": "HEB",
+    "Jakob": "JAS", "1. Peter": "1PE", "2. Peter": "2PE", "1. Johannes": "1JN", "2. Johannes": "2JN",
+    "3. Johannes": "3JN", "Judas": "JUD", "Openberringa": "REV",
+  };
+
   const NOTE_KINDS = [
     ["historisk", "Historisk"],
     ["kulturell", "Kulturell"],
@@ -146,6 +166,12 @@
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const $ = (sel, root = document) => root.querySelector(sel);
   const refOf = (text) => `${text.book} ${text.chapter},${text.verses}`.replace(/,+$/, "").trim();
+  const bibleUrl = (text) => {
+    const code = BOOK_CODES[text?.book];
+    if (!code) return BIBLE_HOME;
+    const chapter = String(text.chapter || "").trim() || "1";
+    return `${BIBLE_HOME}/${code}/${code}.${encodeURIComponent(chapter)}`;
+  };
   const byId = (list, id) => list.find((item) => item.id === id);
   const kindLabel = (pairs, value) => pairs.find((pair) => pair[0] === value)?.[1] || value;
 
@@ -210,10 +236,11 @@
           <h2>Føreslegen gong</h2>
           <p class="muted">Gå frå tekstobservasjon til historisk prøving, og deretter til ei økt som kan gjennomførast.</p>
           <ol>
-            <li>Lim inn teksten og skriv kva du faktisk ser.</li>
+            <li>Opne teksten i Bibel 2011 Nynorsk, lim inn sitatet og skriv kva du faktisk ser.</li>
             <li>Knyt historiske og kulturelle notat til kjelder.</li>
             <li>Lag ei økt med mål, tidsbruk, spørsmål og leiarnotat.</li>
           </ol>
+          <p class="muted">Standardbibel for sitat er Bibel 2011 Nynorsk. ${escapeHtml(BIBLE_CREDIT)}</p>
         </article>
         <article class="panel stack">
           <h2>Siste økter</h2>
@@ -284,7 +311,11 @@
         <div class="field"><label for="translation">Omsetjing eller parafrase</label><input id="translation" data-bind="texts.${text.id}.translation" value="${escapeAttr(text.translation)}" /></div>
         <div class="field"><label for="keywords">Nøkkelord</label><input id="keywords" data-bind="texts.${text.id}.keywords" value="${escapeAttr(text.keywords)}" /></div>
       </div>
-      <div class="field"><label for="body">Tekst</label><textarea id="body" class="scripture" data-bind="texts.${text.id}.body">${escapeHtml(text.body)}</textarea></div>
+      <div class="row">
+        <button type="button" class="btn-secondary" data-action="open-bible" data-id="${text.id}">Opne i Bibel 2011 Nynorsk</button>
+        <span class="muted">${escapeHtml(BIBLE_CREDIT)}</span>
+      </div>
+      <div class="field"><label for="body">Tekst</label><textarea id="body" class="scripture" data-bind="texts.${text.id}.body" placeholder="Lim inn sitat frå Bibel 2011 Nynorsk">${escapeHtml(text.body)}</textarea></div>
       <div class="field"><label for="observations">Observasjonar</label><textarea id="observations" data-bind="texts.${text.id}.observations">${escapeHtml(text.observations)}</textarea></div>
       <div class="field"><label for="questions">Spørsmål til teksten</label><textarea id="questions" data-bind="texts.${text.id}.questions">${escapeHtml(text.questions)}</textarea></div>
       <div class="row">
@@ -494,7 +525,7 @@
 
   const createText = () => {
     const text = {
-      id: uid(), book: "Lukas", chapter: "", verses: "", translation: "", body: "",
+      id: uid(), book: "Lukas", chapter: "", verses: "", translation: DEFAULT_TRANSLATION, body: "",
       observations: "", questions: "", keywords: "", createdAt: now(), updatedAt: now(),
     };
     state.texts.unshift(text);
@@ -573,7 +604,8 @@
       <h1>${escapeHtml(session.title)}</h1>
       <p>${escapeHtml(session.audience)} · ${escapeHtml(session.durationMin)} min · ${escapeHtml(session.theme)}</p>
       <h2>Tekstar</h2>
-      ${texts.map((text) => `<p><strong>${escapeHtml(refOf(text))}</strong> (${escapeHtml(text.translation)})<br>${escapeHtml(text.body).replaceAll("\n", "<br>")}</p>`).join("")}
+      ${texts.map((text) => `<p><strong>${escapeHtml(refOf(text))}</strong> (${escapeHtml(text.translation || DEFAULT_TRANSLATION)})<br>${escapeHtml(text.body).replaceAll("\n", "<br>")}</p>`).join("")}
+      <p>${escapeHtml(BIBLE_CREDIT)}</p>
       <h2>Læringsmål</h2><p>${escapeHtml(session.goals).replaceAll("\n", "<br>")}</p>
       <h2>Gangen i økta</h2>
       <p><strong>Opning.</strong> ${escapeHtml(session.opening)}</p>
@@ -667,6 +699,10 @@
     if (!actionEl) return;
     const action = actionEl.dataset.action;
     if (action === "new-text") createText();
+    if (action === "open-bible") {
+      const text = byId(state.texts, actionEl.dataset.id);
+      if (text) window.open(bibleUrl(text), "_blank", "noopener");
+    }
     if (action === "new-note") createNote();
     if (action === "new-source") createSource();
     if (action === "new-session") createSession();
